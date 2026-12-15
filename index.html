@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hostería Sol del Valle — Sistema Integral de Gestión</title>
+
+  <!-- PWA & Mobile Meta Tags -->
+  <meta name="theme-color" content="#1B4332" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hostería PMS" />
+  <meta name="description" content="Sistema integral de gestión para Hostería: Cabañas, Piscina, Bar/Restaurante, Inventario y Caja." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B4332'/%3E%3Cpath d='M50 20L20 45h10v30h40V45h10L50 20zm0 14l14 12v21H36V46l14-12z' fill='%23F59E0B'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B4332'/%3E%3Cpath d='M50 20L20 45h10v30h40V45h10L50 20zm0 14l14 12v21H36V46l14-12z' fill='%23F59E0B'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#F0F7F4',
+              100: '#D8EBE2',
+              200: '#B3D7C7',
+              500: '#2D6A4F',
+              600: '#23563F',
+              700: '#1B4332',
+              800: '#133024',
+              900: '#0B1D16',
+            },
+            sand: {
+              50: '#FAF9F6',
+              100: '#F4F1EA',
+              200: '#E8E2D5',
+              300: '#D5CCB8',
+            },
+            amberwarm: {
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        margin: 0 !important;
+        padding: 8px !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #print-area.paper-58 { width: 58mm !important; font-size: 10px !important; }
+      #print-area.paper-80 { width: 80mm !important; font-size: 12px !important; }
+      #print-area.paper-a4 { width: 210mm !important; padding: 20mm !important; font-size: 13px !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-forest-600 selection:text-white">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- AUTH / LOGIN SCREEN -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center border border-sand-200">
+      <div class="w-16 h-16 rounded-2xl bg-forest-700 text-amber-400 flex items-center justify-center mx-auto mb-5 shadow-lg">
+        <i data-lucide="trees" class="w-9 h-9"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900" id="login-hotel-name">Hostería Sol del Valle</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Sistema Integral de Gestión · Cabañas, Piscina y Restaurante</p>
+
+      <div id="auth-status-box" class="hidden mb-5 p-3.5 rounded-2xl text-sm text-left bg-rose-50 text-rose-800 border border-rose-200"></div>
+
+      <button id="btn-google-login" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3.5 px-5 rounded-2xl border-2 border-slate-200 shadow-sm transition active:scale-[0.99]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Iniciar sesión con Google</span>
+      </button>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+        <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-4 h-4 text-forest-600"></i> Acceso restringido</span>
+        <span class="flex items-center gap-1"><i data-lucide="wifi-off" class="w-4 h-4 text-amber-600"></i> Modo Offline Activo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME ADMIN ALIAS SETUP MODAL -->
+  <div id="first-admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+        <i data-lucide="crown" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900">¡Bienvenido, Administrador Principal!</h2>
+      <p class="text-sm text-slate-600 mt-1">La base de datos está vacía. Tu cuenta ha sido registrada como <strong>Administrador</strong>. Define tu <strong>Nombre de Usuario / Alias</strong> (este nombre aparecerá en tickets y bitácora, nunca tu correo):</p>
+      <form id="form-first-admin" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Nombre de Usuario / Alias *</label>
+          <input type="text" id="first-admin-alias" required placeholder="Ej. Carlos - Administración" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-forest-600 focus:border-forest-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Nombre de la Hostería</label>
+          <input type="text" id="first-hotel-name" value="Hostería Sol del Valle" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-forest-600 outline-none" />
+        </div>
+        <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-semibold py-3 rounded-xl transition">Guardar e Ingresar al Sistema</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-68 bg-forest-800 text-white shrink-0 sticky top-0 h-screen select-none">
+      <div class="p-5 flex items-center gap-3 border-b border-forest-700/80">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+          <i data-lucide="trees" class="w-6 h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="sidebar-hotel-name" class="font-bold text-base truncate">Hostería Sol del Valle</h1>
+          <div class="flex items-center gap-1.5 text-xs text-forest-200">
+            <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="connection-text">En línea · Sync</span>
+          </div>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+      <div class="p-4 border-t border-forest-700/80 bg-forest-900/50">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-full bg-forest-600 flex items-center justify-center font-bold text-sm text-amber-300 shrink-0" id="user-avatar-initials">US</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-alias" class="text-sm font-semibold truncate">Usuario</p>
+            <p id="sidebar-user-role" class="text-xs text-amber-400 font-medium">Rol</p>
+          </div>
+        </div>
+        <button id="btn-logout-desktop" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-forest-700/70 hover:bg-rose-600/90 text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+      <!-- TOP BAR -->
+      <header class="bg-white/90 backdrop-blur-md border-b border-sand-200 sticky top-0 z-30 px-4 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-forest-700 text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="trees" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-lg lg:text-xl font-bold text-slate-900 truncate">Panel Principal</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate hidden sm:block">Resumen operativo en tiempo real</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button onclick="window.appNav('caja')" id="header-shift-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200 hover:opacity-90 transition">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>Caja Cerrada</span>
+          </button>
+
+          <button onclick="window.appNav('comandas')" id="header-kds-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            <span id="header-kds-count">0 Comandas</span>
+          </button>
+
+          <button id="btn-mobile-profile" class="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sand-100 text-slate-700 text-xs font-semibold">
+            <i data-lucide="user" class="w-4 h-4 text-forest-700"></i>
+            <span id="mobile-user-alias" class="max-w-[90px] truncate">Usuario</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEW CONTAINER -->
+      <main id="main-view" class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-sand-200 flex items-center justify-around py-1.5 px-1 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]"></nav>
+  </div>
+
+  <!-- MOBILE MORE DRAWER -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs lg:hidden">
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl p-6 max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <p id="drawer-user-alias" class="font-bold text-slate-900">Usuario</p>
+          <p id="drawer-user-role" class="text-xs font-semibold text-forest-700">Rol</p>
+        </div>
+        <button id="btn-close-drawer" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="drawer-nav-grid" class="grid grid-cols-3 gap-3 my-5"></div>
+      <button id="btn-logout-mobile" class="w-full py-3 rounded-2xl bg-rose-50 text-rose-700 font-semibold text-sm flex items-center justify-center gap-2 border border-rose-200">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Cerrar Sesión
+      </button>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL MODAL -->
+  <div id="universal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="universal-modal-box" class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-sand-200 my-auto">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-sand-50">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">Título</h3>
+        <button id="btn-close-modal" class="p-1.5 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- TICKET / PRINT / WHATSAPP MODAL -->
+  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 bg-forest-800 text-white flex items-center justify-between no-print">
+        <span class="font-bold text-sm flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4 text-amber-400"></i> Comprobante / Ticket</span>
+        <button onclick="document.getElementById('ticket-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-forest-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="px-5 py-2.5 bg-sand-100 border-b border-sand-200 flex items-center justify-between gap-2 text-xs no-print">
+        <span class="font-semibold text-slate-600">Formato impresión:</span>
+        <div class="flex gap-1">
+          <button onclick="window.setPrintPaper('paper-58')" class="paper-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-semibold hover:bg-forest-50">58mm</button>
+          <button onclick="window.setPrintPaper('paper-80')" class="paper-btn px-2.5 py-1 rounded-lg bg-forest-700 text-white font-semibold">80mm</button>
+          <button onclick="window.setPrintPaper('paper-a4')" class="paper-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-semibold hover:bg-forest-50">A4</button>
+        </div>
+      </div>
+      <div class="p-5 overflow-y-auto bg-slate-100 flex justify-center">
+        <div id="print-area" class="paper-80 bg-white p-5 shadow-md rounded-xl w-full font-mono text-xs text-slate-800 leading-relaxed"></div>
+      </div>
+      <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-3 no-print">
+        <button id="btn-share-whatsapp" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+        </button>
+        <button onclick="window.print()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm transition">
+          <i data-lucide="printer" class="w-4 h-4"></i> Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE & APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURACIÓN DE FIREBASE (YA CONFIGURADA CON TU PROYECTO)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDBRTuAbYzcUQvApCUkIZ5Dq8Nykeo1iRA",
+      authDomain: "hosteria-sol-del-valle.firebaseapp.com",
+      projectId: "hosteria-sol-del-valle",
+      storageBucket: "hosteria-sol-del-valle.firebasestorage.app",
+      messagingSenderId: "925013803080",
+      appId: "1:925013803080:web:e15d57a1bd1ffc7a69d87d"
+    };
+    // =========================================================================
+
+    // Register Inline PWA Manifest & Minimal Service Worker for GitHub Pages
+    (function setupPWA() {
+      const manifest = {
+        name: "Hostería Sol del Valle — Gestión Integral",
+        short_name: "Hostería PMS",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#FAF9F6",
+        theme_color: "#1B4332",
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231B4332'/%3E%3Cpath d='M256 100L100 230h50v155h212V230h50L256 100zm0 70l72 62v108H184V232l72-62z' fill='%23F59E0B'/%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml"
+        }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', e => {});
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    // Initialize Firebase & Firestore with Multi-Tab Offline Persistence
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+    const provider = new GoogleAuthProvider();
+
+    // =========================================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================================
+    const state = {
+      currentUser: null,
+      userProfile: null,
+      activeTab: "dashboard",
+      settings: {
+        hotelName: "Hostería Sol del Valle",
+        ivaPercent: 15,
+        ivaEnabledDefault: false,
+        poolRates: { adulto: 6.00, nino: 3.50, tercera_edad: 3.00 },
+        phone: "0990000000",
+        address: "Valle Turístico"
+      },
+      cabins: [],
+      stays: [],
+      clients: [],
+      poolEntries: [],
+      inventory: [],
+      menuItems: [],
+      orders: [],
+      shifts: [],
+      transactions: [],
+      users: [],
+      auditLogs: [],
+      posCart: [],
+      posCategory: "Todos",
+      posSearch: "",
+      calendarStartDate: new Date().toISOString().slice(0, 10),
+      inventorySubTab: "catalogo",
+      lastWhatsAppText: ""
+    };
+
+    let unsubscribers = [];
+
+    // =========================================================================
+    // UTILITIES & HELPERS
+    // =========================================================================
+    const fmtMoney = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const nowTimeStr = () => new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+    const fmtDateTime = (iso) => {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return d.toLocaleString("es-EC", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    };
+    const esc = (str) => String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const colors = {
+        success: "bg-forest-800 text-white border-forest-600",
+        error: "bg-rose-700 text-white border-rose-500",
+        warning: "bg-amber-600 text-white border-amber-400"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.success}`;
+      el.innerHTML = `<span>${esc(msg)}</span><button class="opacity-70 hover:opacity-100">&times;</button>`;
+      el.querySelector("button").onclick = () => el.remove();
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function openModal(title, htmlContent, maxWidthClass = "max-w-2xl") {
+      const box = document.getElementById("universal-modal-box");
+      box.className = `bg-white rounded-3xl shadow-2xl w-full ${maxWidthClass} max-h-[92vh] flex flex-col overflow-hidden border border-sand-200 my-auto`;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = htmlContent;
+      document.getElementById("universal-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById("universal-modal").classList.add("hidden");
+    }
+    document.getElementById("btn-close-modal").onclick = closeModal;
+
+    window.setPrintPaper = (cls) => {
+      const area = document.getElementById("print-area");
+      area.classList.remove("paper-58", "paper-80", "paper-a4");
+      area.classList.add(cls);
+      document.querySelectorAll(".paper-btn").forEach((b) => {
+        b.classList.remove("bg-forest-700", "text-white");
+        b.classList.add("bg-white");
+      });
+      event.target.classList.remove("bg-white");
+      event.target.classList.add("bg-forest-700", "text-white");
+    };
+
+    function openTicket(htmlContent, whatsappText) {
+      document.getElementById("print-area").innerHTML = htmlContent;
+      state.lastWhatsAppText = whatsappText;
+      document.getElementById("ticket-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    document.getElementById("btn-share-whatsapp").onclick = () => {
+      const url = `https://wa.me/?text=${encodeURIComponent(state.lastWhatsAppText)}`;
+      window.open(url, "_blank");
+    };
+
+    async function logAudit(moduleName, action, details = "") {
+      if (!state.userProfile) return;
+      try {
+        await addDoc(collection(db, "audit_logs"), {
+          dateStr: todayStr(),
+          timeStr: nowTimeStr(),
+          timestamp: new Date().toISOString(),
+          module: moduleName,
+          action: action,
+          details: details,
+          userAlias: state.userProfile.alias
+        });
+      } catch (e) {
+        console.error("Audit log error:", e);
+      }
+    }
+
+    function getOpenShift() {
+      return state.shifts.find((s) => s.status === "open") || null;
+    }
+
+    function computeStayFinancials(stay) {
+      const rate = Number(stay.rateApplied || 0);
+      const qty = Number(stay.durationQty || 1);
+      const baseTotal = rate * qty;
+      const extraGuestsTotal = (Number(stay.extraGuests || 0) * Number(stay.extraGuestRate || 0)) * (stay.modality === "horas" ? 1 : qty);
+      const extraHoursTotal = Number(stay.extraHours || 0) * Number(stay.extraHourRate || 0);
+      const lodgingSubtotal = baseTotal + extraGuestsTotal + extraHoursTotal;
+      const ivaRate = stay.applyIva ? Number(stay.ivaPercent ?? state.settings.ivaPercent ?? 0) : 0;
+      const ivaAmount = lodgingSubtotal * (ivaRate / 100);
+      const lodgingTotal = lodgingSubtotal + ivaAmount;
+      const barChargesTotal = (stay.charges || []).reduce((acc, c) => acc + Number(c.total || 0), 0);
+      const grandTotal = lodgingTotal + barChargesTotal;
+      const paidTotal = (stay.payments || []).reduce((acc, p) => acc + Number(p.amount || 0), 0);
+      const balance = Math.max(0, grandTotal - paidTotal);
+      return {
+        baseTotal,
+        extraGuestsTotal,
+        extraHoursTotal,
+        lodgingSubtotal,
+        ivaRate,
+        ivaAmount,
+        lodgingTotal,
+        barChargesTotal,
+        grandTotal,
+        paidTotal,
+        balance
+      };
+    }
+
+    // =========================================================================
+    // ONLINE / OFFLINE INDICATOR
+    // =========================================================================
+    function updateConnectivityUI() {
+      const dot = document.getElementById("connection-dot");
+      const txt = document.getElementById("connection-text");
+      if (!dot || !txt) return;
+      if (navigator.onLine) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        txt.textContent = "En línea · Sync";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+        txt.textContent = "Offline · Guardado local";
+      }
+    }
+    window.addEventListener("online", updateConnectivityUI);
+    window.addEventListener("offline", updateConnectivityUI);
+
+    // =========================================================================
+    // 2. AUTHENTICATION, WHITELIST & ROLE PERMISSIONS
+    // =========================================================================
+    const ROLE_PERMISSIONS = {
+      "Administrador": ["dashboard", "cabanas", "calendario", "piscina", "pos", "comandas", "inventario", "caja", "clientes", "reportes", "usuarios", "bitacora"],
+      "Recepción": ["dashboard", "cabanas", "calendario", "piscina", "pos", "comandas", "caja", "clientes"],
+      "Bar / Cocina": ["pos", "comandas", "inventario"]
+    };
+
+    const NAV_ITEMS = [
+      { id: "dashboard", label: "Dashboard", icon: "layout-dashboard", mobileMain: true },
+      { id: "cabanas", label: "Cabañas", icon: "home", mobileMain: true },
+      { id: "calendario", label: "Calendario", icon: "calendar-days", mobileMain: false },
+      { id: "piscina", label: "Piscina", icon: "waves", mobileMain: true },
+      { id: "pos", label: "Bar / POS", icon: "utensils", mobileMain: true },
+      { id: "comandas", label: "Comandas", icon: "flame", mobileMain: false },
+      { id: "inventario", label: "Inventario y Recetas", icon: "package", mobileMain: false },
+      { id: "caja", label: "Caja Diaria", icon: "wallet", mobileMain: false },
+      { id: "clientes", label: "Clientes y Autos", icon: "car", mobileMain: false },
+      { id: "reportes", label: "Reportes", icon: "bar-chart-3", mobileMain: false },
+      { id: "usuarios", label: "Usuarios y Roles", icon: "shield", mobileMain: false },
+      { id: "bitacora", label: "Bitácora", icon: "scroll-text", mobileMain: false }
+    ];
+
+    document.getElementById("btn-google-login").onclick = async () => {
+      const statusBox = document.getElementById("auth-status-box");
+      statusBox.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        statusBox.textContent = `Error al iniciar sesión: ${err.message}`;
+        statusBox.classList.remove("hidden");
+      }
+    };
+
+    const handleLogout = async () => {
+      unsubscribers.forEach((u) => u());
+      unsubscribers = [];
+      await signOut(auth);
+      state.userProfile = null;
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    };
+    document.getElementById("btn-logout-desktop").onclick = handleLogout;
+    document.getElementById("btn-logout-mobile").onclick = handleLogout;
+
+    onAuthStateChanged(auth, async (user) => {
+      const statusBox = document.getElementById("auth-status-box");
+      if (!user) {
+        document.getElementById("auth-screen").classList.remove("hidden");
+        document.getElementById("app-shell").classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      state.currentUser = user;
+      const emailLower = user.email.toLowerCase().trim();
+
+      try {
+        const usersSnap = await getDocs(collection(db, "users"));
+        if (usersSnap.empty) {
+          document.getElementById("first-admin-alias").value = `${user.displayName || "Admin"} - Administración`;
+          document.getElementById("first-admin-modal").classList.remove("hidden");
+          document.getElementById("form-first-admin").onsubmit = async (e) => {
+            e.preventDefault();
+            const alias = document.getElementById("first-admin-alias").value.trim();
+            const hotelName = document.getElementById("first-hotel-name").value.trim() || "Hostería Sol del Valle";
+            const profile = {
+              email: emailLower,
+              alias,
+              role: "Administrador",
+              active: true,
+              createdAt: new Date().toISOString()
+            };
+            await setDoc(doc(db, "users", emailLower), profile);
+            await setDoc(doc(db, "settings", "general"), { ...state.settings, hotelName }, { merge: true });
+            document.getElementById("first-admin-modal").classList.add("hidden");
+            state.userProfile = profile;
+            await logAudit("Sistema", "Configuración Inicial", `Administrador principal registrado: ${alias}`);
+            startAppSession();
+          };
+          return;
+        }
+
+        const userDoc = await getDoc(doc(db, "users", emailLower));
+        if (!userDoc.exists() || userDoc.data().active === false) {
+          await signOut(auth);
+          statusBox.innerHTML = `<strong>Acceso Denegado:</strong> El correo <code>${esc(emailLower)}</code> no está autorizado en la lista blanca. Solicita acceso al Administrador.`;
+          statusBox.classList.remove("hidden");
+          return;
+        }
+
+        state.userProfile = userDoc.data();
+        startAppSession();
+      } catch (err) {
+        statusBox.innerHTML = `<strong>Error de conexión con Firebase:</strong> Verifica las reglas de Firestore o dominios autorizados.<br><span class="text-xs opacity-80">${esc(err.message)}</span>`;
+        statusBox.classList.remove("hidden");
+      }
+    });
+
+    function startAppSession() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+
+      const alias = state.userProfile.alias;
+      const role = state.userProfile.role;
+      document.getElementById("sidebar-user-alias").textContent = alias;
+      document.getElementById("sidebar-user-role").textContent = role;
+      document.getElementById("mobile-user-alias").textContent = alias.split(" ")[0];
+      document.getElementById("drawer-user-alias").textContent = alias;
+      document.getElementById("drawer-user-role").textContent = role;
+      document.getElementById("user-avatar-initials").textContent = alias.slice(0, 2).toUpperCase();
+
+      const allowed = ROLE_PERMISSIONS[role] || ["pos"];
+      if (!allowed.includes(state.activeTab)) {
+        state.activeTab = allowed[0];
+      }
+
+      subscribeRealtimeCollections();
+      renderNavigation();
+      renderCurrentTab();
+      updateConnectivityUI();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // REALTIME FIRESTORE LISTENERS
+    // =========================================================================
+    function subscribeRealtimeCollections() {
+      unsubscribers.forEach((u) => u());
+      unsubscribers = [];
+
+      unsubscribers.push(onSnapshot(doc(db, "settings", "general"), (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...state.settings, ...snap.data() };
+          document.getElementById("sidebar-hotel-name").textContent = state.settings.hotelName;
+          document.getElementById("login-hotel-name").textContent = state.settings.hotelName;
+        }
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "cabins"), orderBy("name")), (snap) => {
+        state.cabins = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (["dashboard", "cabanas", "calendario", "pos"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "stays"), orderBy("checkIn", "desc"), limit(200)), (snap) => {
+        state.stays = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (["dashboard", "cabanas", "calendario", "pos", "reportes"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "clients"), (snap) => {
+        state.clients = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.activeTab === "clientes") renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "pool_entries"), orderBy("createdAt", "desc"), limit(250)), (snap) => {
+        state.poolEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (["dashboard", "piscina", "reportes"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "inventory"), orderBy("name")), (snap) => {
+        state.inventory = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (["dashboard", "inventario", "pos"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "menu_items"), orderBy("name")), (snap) => {
+        state.menuItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (["pos", "inventario"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(100)), (snap) => {
+        state.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const pendingCount = state.orders.filter((o) => o.status !== "Entregado").length;
+        const kdsBadge = document.getElementById("header-kds-badge");
+        if (pendingCount > 0) {
+          kdsBadge.classList.remove("hidden");
+          kdsBadge.classList.add("flex");
+          document.getElementById("header-kds-count").textContent = `${pendingCount} Comanda${pendingCount > 1 ? "s" : ""}`;
+        } else {
+          kdsBadge.classList.add("hidden");
+          kdsBadge.classList.remove("flex");
+        }
+        if (["dashboard", "comandas", "pos"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "shifts"), orderBy("openedAt", "desc"), limit(50)), (snap) => {
+        state.shifts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const openShift = getOpenShift();
+        const badge = document.getElementById("header-shift-badge");
+        if (openShift) {
+          badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 transition";
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Caja Abierta</span>`;
+        } else {
+          badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200 transition";
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Caja Cerrada</span>`;
+        }
+        if (["dashboard", "caja"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "transactions"), orderBy("timestamp", "desc"), limit(500)), (snap) => {
+        state.transactions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (["dashboard", "caja", "reportes"].includes(state.activeTab)) renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(collection(db, "users"), (snap) => {
+        state.users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.activeTab === "usuarios") renderCurrentTab();
+      }));
+
+      unsubscribers.push(onSnapshot(query(collection(db, "audit_logs"), orderBy("timestamp", "desc"), limit(200)), (snap) => {
+        state.auditLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.activeTab === "bitacora") renderCurrentTab();
+      }));
+    }
+
+    // =========================================================================
+    // NAVIGATION & ROUTING
+    // =========================================================================
+    window.appNav = (tabId) => {
+      const allowed = ROLE_PERMISSIONS[state.userProfile?.role] || [];
+      if (!allowed.includes(tabId)) {
+        showToast("No tienes permisos para acceder a este módulo.", "error");
+        return;
+      }
+      state.activeTab = tabId;
+      document.getElementById("mobile-drawer").classList.add("hidden");
+      renderNavigation();
+      renderCurrentTab();
+    };
+
+    function renderNavigation() {
+      const role = state.userProfile?.role || "Recepción";
+      const allowed = ROLE_PERMISSIONS[role] || [];
+      const visibleItems = NAV_ITEMS.filter((i) => allowed.includes(i.id));
+
+      const desktopNav = document.getElementById("desktop-nav");
+      desktopNav.innerHTML = visibleItems.map((item) => {
+        const active = item.id === state.activeTab;
+        return `
+          <button onclick="window.appNav('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? "bg-amber-500 text-forest-900 font-bold shadow-sm" : "text-forest-100 hover:bg-forest-700/70"}">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      const mobileMainItems = visibleItems.filter((i) => i.mobileMain).slice(0, 4);
+      const mobileNav = document.getElementById("mobile-bottom-nav");
+      mobileNav.innerHTML = mobileMainItems.map((item) => {
+        const active = item.id === state.activeTab;
+        return `
+          <button onclick="window.appNav('${item.id}')" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition ${active ? "text-forest-700" : "text-slate-400"}">
+            <div class="p-1.5 rounded-xl ${active ? "bg-forest-100 text-forest-800" : ""}">
+              <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="mt-0.5 truncate max-w-[68px]">${item.label.split(" ")[0]}</span>
+          </button>
+        `;
+      }).join("") + `
+        <button onclick="document.getElementById('mobile-drawer').classList.remove('hidden')" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold text-slate-500">
+          <div class="p-1.5 rounded-xl"><i data-lucide="grid" class="w-5 h-5"></i></div>
+          <span class="mt-0.5">Más</span>
+        </button>
+      `;
+
+      document.getElementById("drawer-nav-grid").innerHTML = visibleItems.map((item) => {
+        const active = item.id === state.activeTab;
+        return `
+          <button onclick="window.appNav('${item.id}')" class="flex flex-col items-center justify-center p-3 rounded-2xl border text-center gap-1.5 transition ${active ? "bg-forest-700 text-white border-forest-700" : "bg-sand-50 text-slate-700 border-sand-200"}">
+            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            <span class="text-xs font-semibold leading-tight">${item.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    document.getElementById("btn-mobile-profile").onclick = () => document.getElementById("mobile-drawer").classList.remove("hidden");
+    document.getElementById("btn-close-drawer").onclick = () => document.getElementById("mobile-drawer").classList.add("hidden");
+
+    function renderCurrentTab() {
+      const titles = {
+        dashboard: ["Panel Principal", "Resumen operativo y alertas en tiempo real"],
+        cabanas: ["Mapa de Cabañas y Estadías", "Control de ocupación, check-in/out y consumos unificados"],
+        calendario: ["Calendario de Reservas", "Cuadrícula visual de disponibilidad por fechas"],
+        piscina: ["Piscina y Pasadías", "Control de aforo en vivo y emisión de tickets"],
+        pos: ["Punto de Venta · Bar y Restaurante", "Venta directa y cargos a cabañas con descuento automático de recetas"],
+        comandas: ["Comandas en Vivo (Cocina / Bar)", "Cola de pedidos en tiempo real"],
+        inventario: ["Inventario, Recetas y Bodega", "Control de insumos, escandallos, compras y mermas"],
+        caja: ["Caja Diaria y Arqueo", "Control de turnos, efectivo esperado y desglose por área"],
+        clientes: ["Base de Clientes y Vehículos", "Directorio de huéspedes y control de placas en parqueadero"],
+        reportes: ["Reportes Financieros y Exportación", "Análisis por fechas y descarga CSV para Excel"],
+        usuarios: ["Usuarios Autorizados y Roles", "Lista blanca de correos Gmail y asignación de alias"],
+        bitacora: ["Bitácora de Auditoría", "Historial inalterable de operaciones por nombre de usuario"]
+      };
+      const [t, s] = titles[state.activeTab] || ["Hostería", ""];
+      document.getElementById("page-title").textContent = t;
+      document.getElementById("page-subtitle").textContent = s;
+
+      const main = document.getElementById("main-view");
+      switch (state.activeTab) {
+        case "dashboard": renderDashboard(main); break;
+        case "cabanas": renderCabanas(main); break;
+        case "calendario": renderCalendario(main); break;
+        case "piscina": renderPiscina(main); break;
+        case "pos": renderPOS(main); break;
+        case "comandas": renderComandas(main); break;
+        case "inventario": renderInventario(main); break;
+        case "caja": renderCaja(main); break;
+        case "clientes": renderClientes(main); break;
+        case "reportes": renderReportes(main); break;
+        case "usuarios": renderUsuarios(main); break;
+        case "bitacora": renderBitacora(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VIEW 1: DASHBOARD
+    // =========================================================================
+    function renderDashboard(el) {
+      const today = todayStr();
+      const occupiedCabins = state.cabins.filter((c) => c.status === "ocupada").length;
+      const availableCabins = state.cabins.filter((c) => c.status === "disponible").length;
+      const activePoolPeople = state.poolEntries
+        .filter((p) => p.dateStr === today && !p.exited)
+        .reduce((acc, p) => acc + Number(p.totalPeople || 0), 0);
+      const todayIncome = state.transactions
+        .filter((t) => t.dateStr === today)
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const lowStockItems = state.inventory.filter((i) => Number(i.stock) <= Number(i.minStock));
+      const overdueStays = state.stays.filter((s) => s.status === "activa" && s.checkOutPlanned && new Date() > new Date(s.checkOutPlanned));
+
+      el.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="window.appNav('cabanas')" class="cursor-pointer bg-white p-5 rounded-3xl border border-sand-200 shadow-xs hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cabañas Ocupadas</span>
+              <span class="p-2 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="home" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl lg:text-3xl font-bold text-slate-900 mt-2">${occupiedCabins} <span class="text-sm font-normal text-slate-400">/ ${state.cabins.length}</span></p>
+            <p class="text-xs text-emerald-700 font-medium mt-1">${availableCabins} disponibles ahora</p>
+          </div>
+
+          <div onclick="window.appNav('piscina')" class="cursor-pointer bg-white p-5 rounded-3xl border border-sand-200 shadow-xs hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">En Piscina (Vivo)</span>
+              <span class="p-2 rounded-xl bg-sky-50 text-sky-600"><i data-lucide="waves" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl lg:text-3xl font-bold text-slate-900 mt-2">${activePoolPeople} <span class="text-sm font-normal text-slate-400">pers.</span></p>
+            <p class="text-xs text-sky-700 font-medium mt-1">Aforo actual en instalaciones</p>
+          </div>
+
+          <div onclick="window.appNav('caja')" class="cursor-pointer bg-white p-5 rounded-3xl border border-sand-200 shadow-xs hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ingresos Hoy</span>
+              <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="dollar-sign" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl lg:text-3xl font-bold text-slate-900 mt-2">${fmtMoney(todayIncome)}</p>
+            <p class="text-xs text-slate-500 mt-1">Cabañas + Piscina + Bar</p>
+          </div>
+
+          <div onclick="window.appNav('inventario')" class="cursor-pointer bg-white p-5 rounded-3xl border border-sand-200 shadow-xs hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Alertas Stock</span>
+              <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl lg:text-3xl font-bold text-slate-900 mt-2">${lowStockItems.length}</p>
+            <p class="text-xs ${lowStockItems.length > 0 ? "text-amber-700 font-semibold" : "text-slate-500"} mt-1">${lowStockItems.length > 0 ? "Insumos bajo mínimo" : "Inventario saludable"}</p>
+          </div>
+        </div>
+
+        ${overdueStays.length > 0 ? `
+          <div class="bg-rose-50 border border-rose-200 rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-2xl bg-rose-600 text-white shrink-0"><i data-lucide="clock-alert" class="w-5 h-5"></i></div>
+              <div>
+                <h4 class="font-bold text-rose-900 text-sm">¡Atención! ${overdueStays.length} Cabaña(s) con hora de salida excedida</h4>
+                <p class="text-xs text-rose-700">${overdueStays.map((s) => `${esc(s.cabinName)} (${esc(s.guestName)})`).join(" · ")}</p>
+              </div>
+            </div>
+            <button onclick="window.appNav('cabanas')" class="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-semibold shrink-0">Revisar Cabañas</button>
+          </div>
+        ` : ""}
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-900">Estado Rápido de Cabañas</h3>
+              <button onclick="window.appNav('cabanas')" class="text-xs font-semibold text-forest-700 hover:underline">Ver mapa completo →</button>
+            </div>
+            ${state.cabins.length === 0 ? `
+              <div class="text-center py-8 text-slate-400 text-sm">
+                <p>No hay cabañas creadas aún.</p>
+                <button onclick="window.appNav('cabanas')" class="mt-3 px-4 py-2 rounded-xl bg-forest-700 text-white text-xs font-semibold">Crear Primera Cabaña</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                ${state.cabins.map((c) => {
+                  const map = {
+                    disponible: ["bg-emerald-50 border-emerald-200 text-emerald-800", "🟢 Disponible"],
+                    ocupada: ["bg-rose-50 border-rose-200 text-rose-800", "🔴 Ocupada"],
+                    reservada: ["bg-amber-50 border-amber-200 text-amber-800", "🟡 Reservada"],
+                    limpieza: ["bg-sky-50 border-sky-200 text-sky-800", "🔵 Limpieza"]
+                  };
+                  const [cls, lbl] = map[c.status] || map.disponible;
+                  return `
+                    <div onclick="window.appNav('cabanas')" class="cursor-pointer p-3.5 rounded-2xl border ${cls} transition hover:scale-[1.01]">
+                      <p class="font-bold text-sm truncate">${esc(c.name)}</p>
+                      <p class="text-xs mt-1 font-medium">${lbl}</p>
+                      <p class="text-[11px] opacity-75 mt-0.5">Cap: ${c.baseCapacity} pers · ${fmtMoney(c.nightlyRate)}/noche</p>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 mb-4">Últimos Movimientos</h3>
+            <div class="space-y-3 max-h-72 overflow-y-auto">
+              ${state.transactions.slice(0, 8).map((t) => `
+                <div class="flex items-center justify-between text-xs pb-2.5 border-b border-slate-100 last:border-0">
+                  <div class="min-w-0 pr-2">
+                    <p class="font-semibold text-slate-800 truncate">${esc(t.concept)}</p>
+                    <p class="text-slate-400">${esc(t.area)} · ${esc(t.method)} · ${esc(t.userAlias)}</p>
+                  </div>
+                  <span class="font-bold text-emerald-700 shrink-0">+${fmtMoney(t.amount)}</span>
+                </div>
+              `).join("") || `<p class="text-xs text-slate-400">Sin movimientos registrados hoy.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 2: CABAÑAS Y ESTADÍAS
+    // =========================================================================
+    function renderCabanas(el) {
+      const isAdmin = state.userProfile.role === "Administrador";
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800">🟢 Disponible</span>
+            <span class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800">🔴 Ocupada</span>
+            <span class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">🟡 Reservada</span>
+            <span class="px-3 py-1.5 rounded-full bg-sky-100 text-sky-800">🔵 Limpieza / Mant.</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="window.openCheckInModal(null, 'reservada')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-forest-950 font-bold text-xs flex items-center gap-1.5 shadow-xs">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i> Nueva Reserva
+            </button>
+            ${isAdmin ? `
+              <button onclick="window.openCabinConfigModal()" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs">
+                <i data-lucide="plus" class="w-4 h-4"></i> Crear Cabaña
+              </button>
+            ` : ""}
+          </div>
+        </div>
+
+        ${state.cabins.length === 0 ? `
+          <div class="bg-white rounded-3xl border border-sand-200 p-12 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center mx-auto mb-3"><i data-lucide="home" class="w-7 h-7"></i></div>
+            <h3 class="font-bold text-lg text-slate-900">Configura tus Cabañas</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Crea las cabañas o habitaciones de la hostería con sus tarifas por noche, por horas/rato y recargos por persona extra.</p>
+            ${isAdmin ? `<button onclick="window.openCabinConfigModal()" class="mt-5 px-5 py-2.5 rounded-xl bg-forest-700 text-white text-sm font-semibold">+ Agregar Primera Cabaña</button>` : ""}
+          </div>
+        ` : `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${state.cabins.map((c) => {
+              const activeStay = state.stays.find((s) => s.id === c.currentStayId && (s.status === "activa" || s.status === "reservada"));
+              const isOverdue = activeStay && activeStay.status === "activa" && activeStay.checkOutPlanned && new Date() > new Date(activeStay.checkOutPlanned);
+              const fin = activeStay ? computeStayFinancials(activeStay) : null;
+
+              const cardStyles = {
+                disponible: "border-emerald-300 bg-white",
+                ocupada: isOverdue ? "border-rose-500 bg-rose-50/40 ring-2 ring-rose-400" : "border-rose-300 bg-white",
+                reservada: "border-amber-300 bg-white",
+                limpieza: "border-sky-300 bg-sky-50/30"
+              };
+
+              const headerStyles = {
+                disponible: "bg-emerald-600 text-white",
+                ocupada: "bg-rose-600 text-white",
+                reservada: "bg-amber-500 text-forest-950",
+                limpieza: "bg-sky-600 text-white"
+              };
+
+              const statusLabels = {
+                disponible: "DISPONIBLE",
+                ocupada: isOverdue ? "OCUPADA · HORA EXCEDIDA" : "OCUPADA",
+                reservada: "RESERVADA",
+                limpieza: "EN LIMPIEZA / MANT."
+              };
+
+              return `
+                <div class="rounded-3xl border-2 ${cardStyles[c.status] || cardStyles.disponible} shadow-sm overflow-hidden flex flex-col justify-between transition">
+                  <div>
+                    <div class="px-5 py-3.5 ${headerStyles[c.status] || headerStyles.disponible} flex items-center justify-between">
+                      <div>
+                        <h3 class="font-bold text-base">${esc(c.name)}</h3>
+                        <p class="text-[11px] font-bold tracking-wider opacity-90">${statusLabels[c.status]}</p>
+                      </div>
+                      ${isAdmin ? `
+                        <button onclick="window.openCabinConfigModal('${c.id}')" class="p-1.5 rounded-lg bg-black/15 hover:bg-black/25 transition" title="Configurar cabaña">
+                          <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                      ` : ""}
+                    </div>
+
+                    <div class="p-5 space-y-3 text-sm">
+                      <div class="flex items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-100">
+                        <span>Base: <strong>${c.baseCapacity} pers.</strong></span>
+                        <span>Noche: <strong>${fmtMoney(c.nightlyRate)}</strong></span>
+                        <span>Rato: <strong>${fmtMoney(c.hourlyRate)}</strong></span>
+                      </div>
+
+                      ${activeStay ? `
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900 text-base truncate">${esc(activeStay.guestName)}</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 font-semibold text-slate-700">${Number(activeStay.baseGuests || 1) + Number(activeStay.extraGuests || 0)} pers.</span>
+                          </div>
+                          ${activeStay.vehiclePlate ? `<p class="text-xs text-slate-600 flex items-center gap-1"><i data-lucide="car" class="w-3.5 h-3.5 text-forest-700"></i> Placa: <strong>${esc(activeStay.vehiclePlate)}</strong></p>` : ""}
+                          <div class="text-xs text-slate-500 bg-sand-50 p-2.5 rounded-xl space-y-1">
+                            <p>Entrada: <strong>${fmtDateTime(activeStay.checkIn)}</strong></p>
+                            <p class="${isOverdue ? "text-rose-700 font-bold" : ""}">Salida prog.: <strong>${fmtDateTime(activeStay.checkOutPlanned)}</strong></p>
+                          </div>
+                          <div class="pt-2 flex items-center justify-between">
+                            <div>
+                              <p class="text-[11px] text-slate-400 uppercase font-semibold">Total Cuenta</p>
+                              <p class="font-bold text-slate-800">${fmtMoney(fin.grandTotal)}</p>
+                            </div>
+                            <div class="text-right">
+                              <p class="text-[11px] text-slate-400 uppercase font-semibold">Saldo Pendiente</p>
+                              <p class="font-bold text-base ${fin.balance > 0 ? "text-rose-600" : "text-emerald-600"}">${fmtMoney(fin.balance)}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ` : `
+                        <div class="py-4 text-center text-xs text-slate-400">
+                          ${c.status === "limpieza" ? "Bloqueada temporalmente para aseo o mantenimiento." : "Lista para recibir huéspedes."}
+                        </div>
+                      `}
+                    </div>
+                  </div>
+
+                  <div class="px-5 py-3.5 bg-sand-50 border-t border-sand-200 flex gap-2">
+                    ${c.status === "disponible" ? `
+                      <button onclick="window.openCheckInModal('${c.id}', 'activa')" class="flex-1 py-2.5 px-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-xs transition">Check-In Directo</button>
+                      <button onclick="window.markCabinStatus('${c.id}', 'limpieza')" class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold text-xs transition" title="Enviar a limpieza"><i data-lucide="sparkles" class="w-4 h-4"></i></button>
+                    ` : ""}
+                    ${c.status === "ocupada" && activeStay ? `
+                      <button onclick="window.openStayDetailModal('${activeStay.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-xs transition">Gestionar Cuenta / Check-Out</button>
+                    ` : ""}
+                    ${c.status === "reservada" && activeStay ? `
+                      <button onclick="window.activateReservation('${activeStay.id}', '${c.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition">Confirmar Ingreso</button>
+                      <button onclick="window.openStayDetailModal('${activeStay.id}')" class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-xs">Ver</button>
+                    ` : ""}
+                    ${c.status === "limpieza" ? `
+                      <button onclick="window.markCabinStatus('${c.id}', 'disponible')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Marcar Limpia y Disponible
+                      </button>
+                    ` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    window.openCabinConfigModal = (cabinId = null) => {
+      const c = cabinId ? state.cabins.find((x) => x.id === cabinId) : null;
+      openModal(c ? `Editar ${c.name}` : "Nueva Cabaña", `
+        <form id="form-cabin-config" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre / Número *</label>
+              <input type="text" id="cab-name" required value="${esc(c?.name || "")}" placeholder="Ej. Cabaña 01 - Roble" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Capacidad Base (personas) *</label>
+              <input type="number" id="cab-cap" min="1" required value="${c?.baseCapacity || 2}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tarifa por Noche ($) *</label>
+              <input type="number" step="0.01" min="0" required id="cab-night" value="${c?.nightlyRate || 45}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tarifa por Horas / Rato ($) *</label>
+              <input type="number" step="0.01" min="0" required id="cab-hour" value="${c?.hourlyRate || 20}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Persona Adicional ($)</label>
+              <input type="number" step="0.01" min="0" required id="cab-extra-p" value="${c?.extraPersonRate || 10}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Hora Extra ($)</label>
+              <input type="number" step="0.01" min="0" required id="cab-extra-h" value="${c?.extraHourRate || 8}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            ${c ? `<button type="button" onclick="window.deleteCabin('${c.id}')" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Eliminar Cabaña</button>` : `<div></div>`}
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-forest-700 text-white font-semibold text-sm hover:bg-forest-800">Guardar Cabaña</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("form-cabin-config").onsubmit = async (e) => {
+        e.preventDefault();
+        const payload = {
+          name: document.getElementById("cab-name").value.trim(),
+          baseCapacity: Number(document.getElementById("cab-cap").value),
+          nightlyRate: Number(document.getElementById("cab-night").value),
+          hourlyRate: Number(document.getElementById("cab-hour").value),
+          extraPersonRate: Number(document.getElementById("cab-extra-p").value),
+          extraHourRate: Number(document.getElementById("cab-extra-h").value)
+        };
+        if (c) {
+          await updateDoc(doc(db, "cabins", c.id), payload);
+          await logAudit("Cabañas", "Edición de Cabaña", `Actualizada ${payload.name}`);
+          showToast("Cabaña actualizada");
+        } else {
+          await addDoc(collection(db, "cabins"), { ...payload, status: "disponible", currentStayId: null });
+          await logAudit("Cabañas", "Creación de Cabaña", `Creada ${payload.name}`);
+          showToast("Cabaña creada exitosamente");
+        }
+        closeModal();
+      };
+    };
+
+    window.deleteCabin = async (id) => {
+      if (!confirm("¿Eliminar esta cabaña definitivamente?")) return;
+      await deleteDoc(doc(db, "cabins", id));
+      await logAudit("Cabañas", "Eliminación de Cabaña", `ID: ${id}`);
+      showToast("Cabaña eliminada", "warning");
+      closeModal();
+    };
+
+    window.markCabinStatus = async (cabinId, newStatus) => {
+      await updateDoc(doc(db, "cabins", cabinId), { status: newStatus, currentStayId: newStatus === "disponible" ? null : undefined });
+      const cab = state.cabins.find((c) => c.id === cabinId);
+      await logAudit("Cabañas", "Cambio de Estado", `${cab?.name || cabinId} -> ${newStatus}`);
+      showToast(`Estado actualizado a ${newStatus}`);
+    };
+
+    window.openCheckInModal = (preselectedCabinId = null, mode = "activa") => {
+      if (state.cabins.length === 0) {
+        showToast("Primero debes crear al menos una cabaña.", "warning");
+        return;
+      }
+      const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      const tomorrowLocal = new Date(Date.now() + 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+      openModal(mode === "activa" ? "Registrar Check-In (Ingreso)" : "Nueva Reserva de Cabaña", `
+        <form id="form-checkin" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cabaña *</label>
+              <select id="ci-cabin" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                ${state.cabins.map((c) => `<option value="${c.id}" ${c.id === preselectedCabinId ? "selected" : ""}>${esc(c.name)} (${c.status})</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Modalidad *</label>
+              <select id="ci-modality" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="noche">Por Noche(s)</option>
+                <option value="horas">Por Horas / Rato</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-forest-800">Datos del Huésped y Vehículo</span>
+              <span class="text-[11px] text-slate-500">Escribe cédula o nombre para autocompletar</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cédula / RUC *</label>
+                <input type="text" id="ci-doc" list="clients-doc-list" required placeholder="0102030405" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <datalist id="clients-doc-list">
+                  ${state.clients.map((cl) => `<option value="${esc(cl.document)}">${esc(cl.name)}</option>`).join("")}
+                </datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Completo *</label>
+                <input type="text" id="ci-name" required placeholder="Juan Pérez" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono / WhatsApp</label>
+                <input type="text" id="ci-phone" placeholder="0991234567" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Placa Vehículo (Parqueadero)</label>
+                <input type="text" id="ci-plate" placeholder="ABC-1234" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Noches / Horas *</label>
+              <input type="number" id="ci-qty" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pers. Base</label>
+              <input type="number" id="ci-base-pax" min="1" value="2" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pers. Extra</label>
+              <input type="number" id="ci-extra-pax" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="ci-iva" ${state.settings.ivaEnabledDefault ? "checked" : ""} class="w-4 h-4 rounded text-forest-700" />
+                <span>Incluir IVA (${state.settings.ivaPercent}%)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha / Hora Entrada *</label>
+              <input type="datetime-local" id="ci-in" value="${nowLocal}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha / Hora Salida Programada *</label>
+              <input type="datetime-local" id="ci-out" value="${tomorrowLocal}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Abono / Anticipo Inicial ($)</label>
+              <input type="number" step="0.01" min="0" id="ci-abono" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Método de Pago Abono</label>
+              <select id="ci-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Tarjeta">Tarjeta</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow-sm">
+            ${mode === "activa" ? "Confirmar Check-In e Ingreso" : "Guardar Reserva"}
+          </button>
+        </form>
+      `);
+
+      document.getElementById("ci-doc").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        const found = state.clients.find((cl) => cl.document === val);
+        if (found) {
+          document.getElementById("ci-name").value = found.name || "";
+          document.getElementById("ci-phone").value = found.phone || "";
+          document.getElementById("ci-plate").value = found.plate || "";
+        }
+      });
+
+      document.getElementById("form-checkin").onsubmit = async (e) => {
+        e.preventDefault();
+        const cabinId = document.getElementById("ci-cabin").value;
+        const cab = state.cabins.find((x) => x.id === cabinId);
+        const modality = document.getElementById("ci-modality").value;
+        const checkIn = document.getElementById("ci-in").value;
+        const checkOutPlanned = document.getElementById("ci-out").value;
+
+        const startNew = new Date(checkIn).getTime();
+        const endNew = new Date(checkOutPlanned).getTime();
+        if (endNew <= startNew) {
+          showToast("La fecha de salida debe ser posterior a la de entrada.", "error");
+          return;
+        }
+        const conflict = state.stays.find((s) => {
+          if (s.cabinId !== cabinId || s.status === "finalizada" || s.status === "cancelada") return false;
+          const sStart = new Date(s.checkIn).getTime();
+          const sEnd = new Date(s.checkOutPlanned).getTime();
+          return startNew < sEnd && endNew > sStart;
+        });
+        if (conflict) {
+          showToast(`Cruce de fechas con reserva de ${conflict.guestName}.`, "error");
+          return;
+        }
+
+        const docNum = document.getElementById("ci-doc").value.trim();
+        const guestName = document.getElementById("ci-name").value.trim();
+        const phone = document.getElementById("ci-phone").value.trim();
+        const vehiclePlate = document.getElementById("ci-plate").value.trim().toUpperCase();
+        const abono = Number(document.getElementById("ci-abono").value || 0);
+        const method = document.getElementById("ci-method").value;
+
+        if (docNum) {
+          await setDoc(doc(db, "clients", docNum), {
+            document: docNum,
+            name: guestName,
+            phone,
+            plate: vehiclePlate,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+
+        const payments = [];
+        if (abono > 0) {
+          payments.push({
+            id: Date.now().toString(),
+            amount: abono,
+            method,
+            date: new Date().toISOString(),
+            alias: state.userProfile.alias
+          });
+        }
+
+        const stayData = {
+          cabinId,
+          cabinName: cab.name,
+          status: mode,
+          modality,
+          rateApplied: modality === "noche" ? cab.nightlyRate : cab.hourlyRate,
+          extraGuestRate: cab.extraPersonRate,
+          extraHourRate: cab.extraHourRate,
+          durationQty: Number(document.getElementById("ci-qty").value || 1),
+          baseGuests: Number(document.getElementById("ci-base-pax").value || 2),
+          extraGuests: Number(document.getElementById("ci-extra-pax").value || 0),
+          extraHours: 0,
+          applyIva: document.getElementById("ci-iva").checked,
+          ivaPercent: state.settings.ivaPercent,
+          guestDocument: docNum,
+          guestName,
+          guestPhone: phone,
+          vehiclePlate,
+          checkIn,
+          checkOutPlanned,
+          payments,
+          charges: [],
+          createdByAlias: state.userProfile.alias,
+          createdAt: new Date().toISOString()
+        };
+
+        const stayRef = await addDoc(collection(db, "stays"), stayData);
+
+        if (mode === "activa" || cab.status === "disponible") {
+          await updateDoc(doc(db, "cabins", cabinId), {
+            status: mode === "activa" ? "ocupada" : "reservada",
+            currentStayId: stayRef.id
+          });
+        }
+
+        if (abono > 0) {
+          await addDoc(collection(db, "transactions"), {
+            dateStr: todayStr(),
+            timeStr: nowTimeStr(),
+            timestamp: new Date().toISOString(),
+            area: "Cabañas",
+            concept: `Abono ${cab.name} (${guestName})`,
+            amount: abono,
+            method,
+            userAlias: state.userProfile.alias
+          });
+        }
+
+        await logAudit("Cabañas", mode === "activa" ? "Check-In" : "Nueva Reserva", `${cab.name} · Huésped: ${guestName} · Abono: ${fmtMoney(abono)}`);
+        showToast(mode === "activa" ? "Check-in registrado" : "Reserva guardada");
+        closeModal();
+      };
+    };
+
+    window.activateReservation = async (stayId, cabinId) => {
+      await updateDoc(doc(db, "stays", stayId), { status: "activa", checkIn: new Date().toISOString() });
+      await updateDoc(doc(db, "cabins", cabinId), { status: "ocupada", currentStayId: stayId });
+      await logAudit("Cabañas", "Ingreso de Reserva", `Reserva ${stayId} activada`);
+      showToast("Huésped ingresado a cabaña");
+    };
+
+    window.openStayDetailModal = (stayId) => {
+      const stay = state.stays.find((s) => s.id === stayId);
+      if (!stay) return;
+      const fin = computeStayFinancials(stay);
+
+      openModal(`Cuenta Unificada · ${stay.cabinName}`, `
+        <div class="space-y-4 text-sm">
+          <div class="bg-sand-50 p-4 rounded-2xl border border-sand-200 flex flex-wrap justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-900 text-base">${esc(stay.guestName)}</p>
+              <p class="text-xs text-slate-500">CI/RUC: ${esc(stay.guestDocument || "-")} · Tel: ${esc(stay.guestPhone || "-")} · Placa: <strong>${esc(stay.vehiclePlate || "-")}</strong></p>
+            </div>
+            <div class="text-right text-xs">
+              <p>Entrada: <strong>${fmtDateTime(stay.checkIn)}</strong></p>
+              <p>Salida: <strong>${fmtDateTime(stay.checkOutPlanned)}</strong></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Personas Extra (${fmtMoney(stay.extraGuestRate)} c/u)</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="st-extra-guests" min="0" value="${stay.extraGuests || 0}" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm" />
+                <button onclick="window.updateStayExtras('${stay.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Aplicar</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Horas Extra (${fmtMoney(stay.extraHourRate)} c/h)</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="st-extra-hours" min="0" value="${stay.extraHours || 0}" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm" />
+                <button onclick="window.updateStayExtras('${stay.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Aplicar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2 font-bold text-xs uppercase text-slate-500">Detalle de Cargos</div>
+            <div class="p-4 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span>Hospedaje (${stay.durationQty} ${stay.modality === "noche" ? "noche(s)" : "hora(s)"} × ${fmtMoney(stay.rateApplied)})</span>
+                <strong>${fmtMoney(fin.baseTotal)}</strong>
+              </div>
+              ${fin.extraGuestsTotal > 0 ? `<div class="flex justify-between"><span>Personas adicionales</span><strong>${fmtMoney(fin.extraGuestsTotal)}</strong></div>` : ""}
+              ${fin.extraHoursTotal > 0 ? `<div class="flex justify-between"><span>Horas adicionales</span><strong>${fmtMoney(fin.extraHoursTotal)}</strong></div>` : ""}
+              ${fin.ivaAmount > 0 ? `<div class="flex justify-between text-slate-600"><span>IVA (${fin.ivaRate}%)</span><strong>${fmtMoney(fin.ivaAmount)}</strong></div>` : ""}
+
+              ${(stay.charges || []).length > 0 ? `
+                <div class="pt-2 border-t border-dashed border-slate-200">
+                  <p class="font-bold text-forest-800 mb-1">Consumos Bar / Restaurante cargados:</p>
+                  ${stay.charges.map((ch) => `
+                    <div class="flex justify-between text-slate-600 py-0.5">
+                      <span>${ch.qty}x ${esc(ch.name)} <span class="text-[10px] opacity-70">(${ch.dateStr})</span></span>
+                      <span>${fmtMoney(ch.total)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              <div class="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
+                <span>TOTAL GENERAL</span>
+                <span>${fmtMoney(fin.grandTotal)}</span>
+              </div>
+              <div class="flex justify-between text-emerald-700 font-semibold">
+                <span>Total Abonado / Pagado</span>
+                <span>- ${fmtMoney(fin.paidTotal)}</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold ${fin.balance > 0 ? "text-rose-600" : "text-emerald-700"} pt-1 border-t border-slate-200">
+                <span>SALDO PENDIENTE</span>
+                <span>${fmtMoney(fin.balance)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200">
+            <p class="text-xs font-bold text-emerald-900 mb-2">Registrar Nuevo Abono / Pago Parcial</p>
+            <div class="flex flex-wrap gap-2">
+              <input type="number" step="0.01" id="st-new-abono" placeholder="Monto $" value="${fin.balance > 0 ? fin.balance.toFixed(2) : ""}" class="flex-1 min-w-[110px] px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white" />
+              <select id="st-abono-method" class="px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Tarjeta">Tarjeta</option>
+              </select>
+              <button onclick="window.addStayAbono('${stay.id}')" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ Abonar</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button onclick="window.printStayTicket('${stay.id}')" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Estado de Cuenta / WhatsApp
+            </button>
+            <button onclick="window.processCheckOut('${stay.id}')" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Liquidar y Hacer Check-Out
+            </button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.updateStayExtras = async (stayId) => {
+      const extraGuests = Number(document.getElementById("st-extra-guests").value || 0);
+      const extraHours = Number(document.getElementById("st-extra-hours").value || 0);
+      await updateDoc(doc(db, "stays", stayId), { extraGuests, extraHours });
+      await logAudit("Cabañas", "Actualización Extras", `Estadía ${stayId}: ${extraGuests} pers. extra, ${extraHours} h. extra`);
+      showToast("Recargos actualizados");
+      window.openStayDetailModal(stayId);
+    };
+
+    window.addStayAbono = async (stayId) => {
+      const stay = state.stays.find((s) => s.id === stayId);
+      const amount = Number(document.getElementById("st-new-abono").value || 0);
+      const method = document.getElementById("st-abono-method").value;
+      if (amount <= 0) {
+        showToast("Ingresa un monto válido mayor a 0", "warning");
+        return;
+      }
+      const newPayment = {
+        id: Date.now().toString(),
+        amount,
+        method,
+        date: new Date().toISOString(),
+        alias: state.userProfile.alias
+      };
+      const updatedPayments = [...(stay.payments || []), newPayment];
+      await updateDoc(doc(db, "stays", stayId), { payments: updatedPayments });
+      await addDoc(collection(db, "transactions"), {
+        dateStr: todayStr(),
+        timeStr: nowTimeStr(),
+        timestamp: new Date().toISOString(),
+        area: "Cabañas",
+        concept: `Abono ${stay.cabinName} (${stay.guestName})`,
+        amount,
+        method,
+        userAlias: state.userProfile.alias
+      });
+      await logAudit("Cabañas", "Registro Abono", `${stay.cabinName} · ${fmtMoney(amount)} (${method})`);
+      showToast(`Abono de ${fmtMoney(amount)} registrado`);
+      window.openStayDetailModal(stayId);
+    };
+
+    window.processCheckOut = async (stayId) => {
+      const stay = state.stays.find((s) => s.id === stayId);
+      const fin = computeStayFinancials(stay);
+      if (fin.balance > 0.01) {
+        showToast(`Aún existe un saldo pendiente de ${fmtMoney(fin.balance)}. Registra el pago antes del Check-Out.`, "error");
+        return;
+      }
+      await updateDoc(doc(db, "stays", stayId), {
+        status: "finalizada",
+        actualCheckOut: new Date().toISOString()
+      });
+      await updateDoc(doc(db, "cabins", stay.cabinId), {
+        status: "limpieza",
+        currentStayId: null
+      });
+      await logAudit("Cabañas", "Check-Out Finalizado", `${stay.cabinName} · Huésped: ${stay.guestName} · Total: ${fmtMoney(fin.grandTotal)}`);
+      showToast("Check-out completado. Cabaña enviada a Limpieza.");
+      closeModal();
+      window.printStayTicket(stayId);
+    };
+
+    window.printStayTicket = (stayId) => {
+      const stay = state.stays.find((s) => s.id === stayId);
+      if (!stay) return;
+      const fin = computeStayFinancials(stay);
+      const html = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="font-bold text-sm">${esc(state.settings.hotelName)}</div>
+          <div class="text-[11px]">COMPROBANTE DE ESTADÍA</div>
+          <div class="text-[10px]">Fecha: ${todayStr()} ${nowTimeStr()}</div>
+          <div class="text-[10px]">Atendido por: ${esc(state.userProfile.alias)}</div>
+        </div>
+        <div class="space-y-1 text-[11px] border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div><strong>Cabaña:</strong> ${esc(stay.cabinName)}</div>
+          <div><strong>Huésped:</strong> ${esc(stay.guestName)}</div>
+          <div><strong>CI/RUC:</strong> ${esc(stay.guestDocument || "-")}</div>
+          ${stay.vehiclePlate ? `<div><strong>Placa:</strong> ${esc(stay.vehiclePlate)}</div>` : ""}
+          <div><strong>Entrada:</strong> ${fmtDateTime(stay.checkIn)}</div>
+          <div><strong>Salida:</strong> ${fmtDateTime(stay.actualCheckOut || stay.checkOutPlanned)}</div>
+        </div>
+        <div class="space-y-1 text-[11px] border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="flex justify-between"><span>Hospedaje (${stay.durationQty} ${stay.modality}):</span><span>${fmtMoney(fin.baseTotal)}</span></div>
+          ${fin.extraGuestsTotal > 0 ? `<div class="flex justify-between"><span>Pers. Extra:</span><span>${fmtMoney(fin.extraGuestsTotal)}</span></div>` : ""}
+          ${fin.extraHoursTotal > 0 ? `<div class="flex justify-between"><span>Horas Extra:</span><span>${fmtMoney(fin.extraHoursTotal)}</span></div>` : ""}
+          ${fin.ivaAmount > 0 ? `<div class="flex justify-between"><span>IVA (${fin.ivaRate}%):</span><span>${fmtMoney(fin.ivaAmount)}</span></div>` : ""}
+          ${(stay.charges || []).map((c) => `<div class="flex justify-between"><span>${c.qty}x ${esc(c.name)}</span><span>${fmtMoney(c.total)}</span></div>`).join("")}
+        </div>
+        <div class="space-y-1 text-xs font-bold">
+          <div class="flex justify-between"><span>TOTAL:</span><span>${fmtMoney(fin.grandTotal)}</span></div>
+          <div class="flex justify-between"><span>ABONADO:</span><span>${fmtMoney(fin.paidTotal)}</span></div>
+          <div class="flex justify-between"><span>SALDO:</span><span>${fmtMoney(fin.balance)}</span></div>
+        </div>
+        <div class="text-center text-[10px] mt-3 pt-2 border-t border-dashed border-slate-400">¡Gracias por su visita!</div>
+      `;
+      const wa = `*${state.settings.hotelName}*\nResumen de Estadía - *${stay.cabinName}*\nHuésped: ${stay.guestName}\nEntrada: ${fmtDateTime(stay.checkIn)}\nSalida: ${fmtDateTime(stay.actualCheckOut || stay.checkOutPlanned)}\nTotal: ${fmtMoney(fin.grandTotal)}\nAbonado: ${fmtMoney(fin.paidTotal)}\n*Saldo pendiente: ${fmtMoney(fin.balance)}*`;
+      openTicket(html, wa);
+    };
+
+    // =========================================================================
+    // VIEW 3: CALENDARIO VISUAL DE OCUPACIÓN
+    // =========================================================================
+    function renderCalendario(el) {
+      const start = new Date(state.calendarStartDate + "T00:00:00");
+      const days = Array.from({ length: 14 }, (_, i) => {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        return d;
+      });
+
+      el.innerHTML = `
+        <div class="bg-white p-4 rounded-3xl border border-sand-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">Desde:</label>
+            <input type="date" id="cal-start-input" value="${state.calendarStartDate}" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <button onclick="window.shiftCalDays(-7)" class="px-3 py-1.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-xs font-semibold">← 7 días</button>
+            <button onclick="window.shiftCalDays(7)" class="px-3 py-1.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-xs font-semibold">7 días →</button>
+          </div>
+          <button onclick="window.openCheckInModal(null, 'reservada')" class="px-4 py-2 rounded-xl bg-forest-700 text-white text-xs font-semibold">+ Nueva Reserva</button>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-sand-200 overflow-x-auto shadow-xs">
+          <table class="w-full text-xs border-collapse min-w-[850px]">
+            <thead>
+              <tr class="bg-forest-800 text-white">
+                <th class="p-3 text-left font-bold sticky left-0 bg-forest-800 z-10 w-44 border-r border-forest-700">Cabaña</th>
+                ${days.map((d) => {
+                  const isToday = d.toISOString().slice(0, 10) === todayStr();
+                  return `<th class="p-2 text-center border-r border-forest-700/60 ${isToday ? "bg-amber-500 text-forest-950 font-extrabold" : ""}">
+                    <div>${d.toLocaleDateString("es-EC", { weekday: "short" })}</div>
+                    <div class="text-sm">${d.getDate()}/${d.getMonth() + 1}</div>
+                  </th>`;
+                }).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${state.cabins.map((cab) => `
+                <tr class="border-b border-slate-100 hover:bg-sand-50/50">
+                  <td class="p-3 font-bold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">${esc(cab.name)}</td>
+                  ${days.map((d) => {
+                    const dayStart = new Date(d).setHours(0, 0, 0, 0);
+                    const dayEnd = new Date(d).setHours(23, 59, 59, 999);
+                    const stay = state.stays.find((s) => {
+                      if (s.cabinId !== cab.id || s.status === "finalizada" || s.status === "cancelada") return false;
+                      return new Date(s.checkIn).getTime() <= dayEnd && new Date(s.checkOutPlanned).getTime() >= dayStart;
+                    });
+                    if (!stay) {
+                      return `<td onclick="window.openCheckInModal('${cab.id}', 'reservada')" class="p-1.5 border-r border-slate-100 text-center cursor-pointer hover:bg-emerald-50 text-slate-300">+</td>`;
+                    }
+                    const color = stay.status === "activa" ? "bg-rose-500 text-white" : "bg-amber-400 text-forest-950";
+                    return `<td onclick="window.openStayDetailModal('${stay.id}')" title="${esc(stay.guestName)}" class="p-1 border-r border-slate-100 cursor-pointer">
+                      <div class="${color} rounded-lg px-1.5 py-1 font-semibold truncate text-[10px]">${esc(stay.guestName.split(" ")[0])}</div>
+                    </td>`;
+                  }).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById("cal-start-input").onchange = (e) => {
+        state.calendarStartDate = e.target.value;
+        renderCurrentTab();
+      };
+    }
+
+    window.shiftCalDays = (delta) => {
+      const d = new Date(state.calendarStartDate + "T00:00:00");
+      d.setDate(d.getDate() + delta);
+      state.calendarStartDate = d.toISOString().slice(0, 10);
+      renderCurrentTab();
+    };
+
+    // =========================================================================
+    // VIEW 4: PISCINA (PASADÍAS)
+    // =========================================================================
+    function renderPiscina(el) {
+      const today = todayStr();
+      const todayEntries = state.poolEntries.filter((p) => p.dateStr === today);
+      const activeEntries = todayEntries.filter((p) => !p.exited);
+
+      const liveAdults = activeEntries.reduce((a, b) => a + Number(b.adultos || 0), 0);
+      const liveKids = activeEntries.reduce((a, b) => a + Number(b.ninos || 0), 0);
+      const liveSeniors = activeEntries.reduce((a, b) => a + Number(b.terceraEdad || 0), 0);
+      const liveTotal = liveAdults + liveKids + liveSeniors;
+      const todayRevenue = todayEntries.reduce((a, b) => a + Number(b.total || 0), 0);
+
+      const rates = state.settings.poolRates || { adulto: 6, nino: 3.5, tercera_edad: 3 };
+      const isAdmin = state.userProfile.role === "Administrador";
+
+      el.innerHTML = `
+        <div class="bg-gradient-to-r from-sky-700 to-forest-800 text-white rounded-3xl p-6 shadow-md grid sm:grid-cols-4 gap-4 items-center">
+          <div class="sm:col-span-2">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Contador en Vivo · Piscina</span>
+            <div class="flex items-baseline gap-3 mt-2">
+              <span class="text-4xl lg:text-5xl font-extrabold">${liveTotal}</span>
+              <span class="text-sm text-sky-100">personas actualmente dentro</span>
+            </div>
+            <p class="text-xs text-sky-200 mt-1">Adultos: <strong>${liveAdults}</strong> · Niños: <strong>${liveKids}</strong> · 3ra Edad/Cortesía: <strong>${liveSeniors}</strong></p>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-4">
+            <p class="text-xs text-sky-200">Recaudación Piscina Hoy</p>
+            <p class="text-2xl font-bold mt-1">${fmtMoney(todayRevenue)}</p>
+            <p class="text-[11px] text-sky-200 mt-0.5">${todayEntries.length} tickets emitidos</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${isAdmin ? `<button onclick="window.openPoolRatesModal()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="settings" class="w-4 h-4"></i> Editar Tarifas</button>` : ""}
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 mb-4">Registrar Ingreso Pasadía</h3>
+            <form id="form-pool-entry" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Visitante / Grupo (Opcional)</label>
+                <input type="text" id="pool-guest" placeholder="Ej. Familia Gómez" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <div class="space-y-2.5 bg-sand-50 p-3.5 rounded-2xl border border-sand-200">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-bold text-slate-800">Adultos</p>
+                    <p class="text-xs text-slate-500">${fmtMoney(rates.adulto)} c/u</p>
+                  </div>
+                  <input type="number" id="pool-adultos" min="0" value="1" class="pool-qty w-20 px-3 py-1.5 rounded-xl border border-slate-300 text-center font-bold bg-white" />
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-bold text-slate-800">Niños</p>
+                    <p class="text-xs text-slate-500">${fmtMoney(rates.nino)} c/u</p>
+                  </div>
+                  <input type="number" id="pool-ninos" min="0" value="0" class="pool-qty w-20 px-3 py-1.5 rounded-xl border border-slate-300 text-center font-bold bg-white" />
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-bold text-slate-800">3ra Edad / Cortesía</p>
+                    <p class="text-xs text-slate-500">${fmtMoney(rates.tercera_edad)} c/u</p>
+                  </div>
+                  <input type="number" id="pool-tercera" min="0" value="0" class="pool-qty w-20 px-3 py-1.5 rounded-xl border border-slate-300 text-center font-bold bg-white" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                  <input type="checkbox" id="pool-cortesia" class="w-4 h-4 rounded text-forest-700" />
+                  <span>Marcar como Cortesía ($0.00)</span>
+                </label>
+                <span id="pool-total-preview" class="text-lg font-extrabold text-forest-800">${fmtMoney(rates.adulto)}</span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Método de Pago</label>
+                <select id="pool-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Tarjeta">Tarjeta</option>
+                </select>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow-sm">
+                Emitir Ticket de Ingreso
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 mb-4">Tickets Emitidos Hoy (${todayEntries.length})</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                    <th class="py-2.5 px-2">Ticket</th>
+                    <th class="py-2.5 px-2">Visitante</th>
+                    <th class="py-2.5 px-2">Detalle</th>
+                    <th class="py-2.5 px-2">Total</th>
+                    <th class="py-2.5 px-2">Estado</th>
+                    <th class="py-2.5 px-2 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${todayEntries.map((p) => `
+                    <tr>
+                      <td class="py-3 px-2 font-bold text-forest-800">${esc(p.ticketNumber)}</td>
+                      <td class="py-3 px-2 font-medium">${esc(p.guestName || "Visitante")} <span class="block text-[10px] text-slate-400">${esc(p.timeStr)}</span></td>
+                      <td class="py-3 px-2">A:${p.adultos} · N:${p.ninos} · 3E:${p.terceraEdad}</td>
+                      <td class="py-3 px-2 font-bold">${fmtMoney(p.total)}</td>
+                      <td class="py-3 px-2">
+                        ${p.exited
+                          ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">Salió</span>`
+                          : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">En Piscina</span>`}
+                      </td>
+                      <td class="py-3 px-2 text-right space-x-1">
+                        <button onclick="window.printPoolTicket('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sand-100 hover:bg-sand-200 font-semibold">Ticket</button>
+                        ${!p.exited ? `<button onclick="window.markPoolExit('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold">Salida</button>` : ""}
+                      </td>
+                    </tr>
+                  `).join("") || `<tr><td colspan="6" class="py-8 text-center text-slate-400">Sin ingresos registrados hoy.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const recalcPool = () => {
+        const isFree = document.getElementById("pool-cortesia").checked;
+        if (isFree) {
+          document.getElementById("pool-total-preview").textContent = "$0.00";
+          return;
+        }
+        const a = Number(document.getElementById("pool-adultos").value || 0) * rates.adulto;
+        const n = Number(document.getElementById("pool-ninos").value || 0) * rates.nino;
+        const t = Number(document.getElementById("pool-tercera").value || 0) * rates.tercera_edad;
+        document.getElementById("pool-total-preview").textContent = fmtMoney(a + n + t);
+      };
+      document.querySelectorAll(".pool-qty").forEach((inp) => inp.addEventListener("input", recalcPool));
+      document.getElementById("pool-cortesia").addEventListener("change", recalcPool);
+
+      document.getElementById("form-pool-entry").onsubmit = async (e) => {
+        e.preventDefault();
+        const adultos = Number(document.getElementById("pool-adultos").value || 0);
+        const ninos = Number(document.getElementById("pool-ninos").value || 0);
+        const terceraEdad = Number(document.getElementById("pool-tercera").value || 0);
+        const totalPeople = adultos + ninos + terceraEdad;
+        if (totalPeople <= 0) {
+          showToast("Ingresa al menos 1 persona.", "warning");
+          return;
+        }
+        const isFree = document.getElementById("pool-cortesia").checked;
+        const total = isFree ? 0 : (adultos * rates.adulto + ninos * rates.nino + terceraEdad * rates.tercera_edad);
+        const method = isFree ? "Cortesía" : document.getElementById("pool-method").value;
+        const ticketNumber = `P-${String(todayEntries.length + 1).padStart(3, "0")}`;
+        const guestName = document.getElementById("pool-guest").value.trim() || "Visitante Pasadía";
+
+        const docRef = await addDoc(collection(db, "pool_entries"), {
+          ticketNumber,
+          dateStr: todayStr(),
+          timeStr: nowTimeStr(),
+          createdAt: new Date().toISOString(),
+          guestName,
+          adultos,
+          ninos,
+          terceraEdad,
+          totalPeople,
+          total,
+          method,
+          exited: false,
+          userAlias: state.userProfile.alias
+        });
+
+        if (total > 0) {
+          await addDoc(collection(db, "transactions"), {
+            dateStr: todayStr(),
+            timeStr: nowTimeStr(),
+            timestamp: new Date().toISOString(),
+            area: "Piscina",
+            concept: `Pasadía ${ticketNumber} (${totalPeople} pers.)`,
+            amount: total,
+            method,
+            userAlias: state.userProfile.alias
+          });
+        }
+
+        await logAudit("Piscina", "Ingreso Pasadía", `${ticketNumber} · ${totalPeople} pers. · ${fmtMoney(total)}`);
+        showToast(`Ticket ${ticketNumber} emitido`);
+        setTimeout(() => window.printPoolTicket(docRef.id), 300);
+      };
+    }
+
+    window.markPoolExit = async (id) => {
+      await updateDoc(doc(db, "pool_entries", id), { exited: true, exitedAt: new Date().toISOString() });
+      showToast("Salida de piscina registrada");
+    };
+
+    window.openPoolRatesModal = () => {
+      const r = state.settings.poolRates || { adulto: 6, nino: 3.5, tercera_edad: 3 };
+      openModal("Configurar Tarifas de Piscina", `
+        <form id="form-pool-rates" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarifa Adulto ($)</label>
+            <input type="number" step="0.01" id="pr-adulto" value="${r.adulto}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarifa Niño ($)</label>
+            <input type="number" step="0.01" id="pr-nino" value="${r.nino}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarifa Tercera Edad ($)</label>
+            <input type="number" step="0.01" id="pr-tercera" value="${r.tercera_edad}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Guardar Tarifas</button>
+        </form>
+      `, "max-w-md");
+
+      document.getElementById("form-pool-rates").onsubmit = async (e) => {
+        e.preventDefault();
+        const poolRates = {
+          adulto: Number(document.getElementById("pr-adulto").value),
+          nino: Number(document.getElementById("pr-nino").value),
+          tercera_edad: Number(document.getElementById("pr-tercera").value)
+        };
+        await setDoc(doc(db, "settings", "general"), { poolRates }, { merge: true });
+        await logAudit("Piscina", "Actualización Tarifas", `A:${poolRates.adulto} N:${poolRates.nino} 3E:${poolRates.tercera_edad}`);
+        showToast("Tarifas actualizadas");
+        closeModal();
+      };
+    };
+
+    window.printPoolTicket = (id) => {
+      const p = state.poolEntries.find((x) => x.id === id);
+      if (!p) return;
+      const html = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="font-bold text-sm">${esc(state.settings.hotelName)}</div>
+          <div class="text-xs font-bold">TICKET PISCINA ${esc(p.ticketNumber)}</div>
+          <div class="text-[10px]">${p.dateStr} · ${p.timeStr}</div>
+          <div class="text-[10px]">Emisor: ${esc(p.userAlias)}</div>
+        </div>
+        <div class="space-y-1 text-xs border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div><strong>Grupo:</strong> ${esc(p.guestName)}</div>
+          <div>Adultos: ${p.adultos}</div>
+          <div>Niños: ${p.ninos}</div>
+          <div>3ra Edad / Cortesía: ${p.terceraEdad}</div>
+          <div><strong>Total Personas: ${p.totalPeople}</strong></div>
+        </div>
+        <div class="flex justify-between font-bold text-sm">
+          <span>TOTAL (${esc(p.method)}):</span>
+          <span>${fmtMoney(p.total)}</span>
+        </div>
+      `;
+      const wa = `*${state.settings.hotelName}* - Ticket Piscina *${p.ticketNumber}*\nFecha: ${p.dateStr} ${p.timeStr}\nPersonas: ${p.totalPeople} (A:${p.adultos}, N:${p.ninos}, 3E:${p.terceraEdad})\n*Total: ${fmtMoney(p.total)}*`;
+      openTicket(html, wa);
+    };
+
+    // =========================================================================
+    // VIEW 5: BAR Y RESTAURANTE (POS)
+    // =========================================================================
+    function renderPOS(el) {
+      const categories = ["Todos", ...new Set(state.menuItems.map((m) => m.category || "General"))];
+      const filtered = state.menuItems.filter((m) => {
+        const matchCat = state.posCategory === "Todos" || (m.category || "General") === state.posCategory;
+        const matchSearch = m.name.toLowerCase().includes(state.posSearch.toLowerCase());
+        return matchCat && matchSearch;
+      });
+      const occupiedCabins = state.cabins.filter((c) => c.status === "ocupada" && c.currentStayId);
+      const cartTotal = state.posCart.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-white p-4 rounded-3xl border border-sand-200 flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input type="text" id="pos-search-input" value="${esc(state.posSearch)}" placeholder="Buscar plato, bebida o coctel..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-forest-600" />
+              </div>
+              <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                ${categories.map((cat) => `
+                  <button onclick="window.setPosCategory('${esc(cat)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${state.posCategory === cat ? "bg-forest-700 text-white" : "bg-sand-100 text-slate-700 hover:bg-sand-200"}">${esc(cat)}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-3xl border border-sand-200 p-10 text-center text-slate-400 text-sm">
+                <p>No hay productos o platos en el menú.</p>
+                <button onclick="window.appNav('inventario')" class="mt-3 px-4 py-2 rounded-xl bg-forest-700 text-white text-xs font-semibold">Ir a Inventario y Recetas para crear</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                ${filtered.map((item) => `
+                  <div onclick="window.addToPosCart('${item.id}')" class="cursor-pointer bg-white p-4 rounded-3xl border border-sand-200 hover:border-forest-600 shadow-xs hover:shadow-md transition flex flex-col justify-between active:scale-[0.98]">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${item.type === "receta" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
+                        ${item.type === "receta" ? "Receta" : "Directo"}
+                      </span>
+                      <h4 class="font-bold text-slate-900 text-sm mt-2 leading-snug">${esc(item.name)}</h4>
+                      <p class="text-[11px] text-slate-400 mt-0.5">${esc(item.category || "General")}</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+                      <span class="font-extrabold text-forest-800 text-base">${fmtMoney(item.price)}</span>
+                      <span class="w-7 h-7 rounded-xl bg-forest-50 text-forest-700 flex items-center justify-center font-bold">+</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-xs flex flex-col justify-between h-fit sticky top-20">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-forest-700"></i> Pedido Actual</h3>
+                ${state.posCart.length > 0 ? `<button onclick="window.clearPosCart()" class="text-xs text-rose-600 font-semibold">Vaciar</button>` : ""}
+              </div>
+
+              <div class="my-4 space-y-2.5 max-h-64 overflow-y-auto">
+                ${state.posCart.length === 0 ? `<p class="text-xs text-slate-400 text-center py-8">Selecciona productos del menú para armar el pedido.</p>` : state.posCart.map((c, idx) => `
+                  <div class="flex items-center justify-between gap-2 bg-sand-50 p-2.5 rounded-2xl">
+                    <div class="min-w-0 flex-1">
+                      <p class="text-xs font-bold text-slate-800 truncate">${esc(c.name)}</p>
+                      <p class="text-[11px] text-slate-500">${fmtMoney(c.price)} c/u</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="window.updatePosCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs">-</button>
+                      <span class="text-xs font-bold w-5 text-center">${c.qty}</span>
+                      <button onclick="window.updatePosCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs">+</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Notas de Cocina / Bar</label>
+                <input type="text" id="pos-notes" placeholder="Ej. Mesa 4, sin hielo, término medio..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Destino del Consumo *</label>
+                <select id="pos-destination" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="directo">Pago Inmediato (Barra / Mesa)</option>
+                  ${occupiedCabins.map((c) => `<option value="${c.currentStayId}">Cargar a ${esc(c.name)}</option>`).join("")}
+                </select>
+              </div>
+
+              <div id="pos-payment-box">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Método de Pago</label>
+                <select id="pos-pay-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Tarjeta">Tarjeta</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <span class="text-sm font-semibold text-slate-600">Total Pedido:</span>
+                <span class="text-xl font-extrabold text-forest-800">${fmtMoney(cartTotal)}</span>
+              </div>
+
+              <button onclick="window.submitPosOrder()" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow-sm transition">
+                Enviar Comanda y Procesar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("pos-search-input").oninput = (e) => {
+        state.posSearch = e.target.value;
+        renderCurrentTab();
+      };
+
+      document.getElementById("pos-destination").onchange = (e) => {
+        const box = document.getElementById("pos-payment-box");
+        box.style.display = e.target.value === "directo" ? "block" : "none";
+      };
+    }
+
+    window.setPosCategory = (cat) => { state.posCategory = cat; renderCurrentTab(); };
+    window.addToPosCart = (menuId) => {
+      const item = state.menuItems.find((m) => m.id === menuId);
+      if (!item) return;
+      const existing = state.posCart.find((c) => c.menuId === menuId);
+      if (existing) existing.qty += 1;
+      else state.posCart.push({ menuId: item.id, name: item.name, price: Number(item.price), qty: 1, type: item.type, directInventoryId: item.directInventoryId || null, recipe: item.recipe || [] });
+      renderCurrentTab();
+    };
+    window.updatePosCartQty = (idx, delta) => {
+      state.posCart[idx].qty += delta;
+      if (state.posCart[idx].qty <= 0) state.posCart.splice(idx, 1);
+      renderCurrentTab();
+    };
+    window.clearPosCart = () => { state.posCart = []; renderCurrentTab(); };
+
+    window.submitPosOrder = async () => {
+      if (state.posCart.length === 0) {
+        showToast("El pedido está vacío.", "warning");
+        return;
+      }
+      const dest = document.getElementById("pos-destination").value;
+      const notes = document.getElementById("pos-notes").value.trim();
+      const method = document.getElementById("pos-pay-method").value;
+      const total = state.posCart.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+      for (const cartItem of state.posCart) {
+        if (cartItem.type === "directo" && cartItem.directInventoryId) {
+          await updateDoc(doc(db, "inventory", cartItem.directInventoryId), {
+            stock: increment(-cartItem.qty)
+          });
+        } else if (cartItem.type === "receta" && Array.isArray(cartItem.recipe)) {
+          for (const ing of cartItem.recipe) {
+            const totalDeduction = Number(ing.qty) * cartItem.qty;
+            await updateDoc(doc(db, "inventory", ing.inventoryId), {
+              stock: increment(-totalDeduction)
+            });
+          }
+        }
+      }
+
+      let destLabel = "Mesa / Barra (Pagado)";
+      if (dest !== "directo") {
+        const stay = state.stays.find((s) => s.id === dest);
+        destLabel = `${stay?.cabinName || "Cabaña"} (${stay?.guestName || ""})`;
+        const newCharges = state.posCart.map((c) => ({
+          name: c.name,
+          qty: c.qty,
+          price: c.price,
+          total: c.price * c.qty,
+          dateStr: todayStr(),
+          alias: state.userProfile.alias
+        }));
+        await updateDoc(doc(db, "stays", dest), {
+          charges: [...(stay.charges || []), ...newCharges]
+        });
+      } else {
+        await addDoc(collection(db, "transactions"), {
+          dateStr: todayStr(),
+          timeStr: nowTimeStr(),
+          timestamp: new Date().toISOString(),
+          area: "Bar / Restaurante",
+          concept: `Venta POS (${state.posCart.map((c) => `${c.qty}x ${c.name}`).join(", ")})`,
+          amount: total,
+          method,
+          userAlias: state.userProfile.alias
+        });
+      }
+
+      await addDoc(collection(db, "orders"), {
+        dateStr: todayStr(),
+        timeStr: nowTimeStr(),
+        createdAt: new Date().toISOString(),
+        destination: destLabel,
+        isCabinCharge: dest !== "directo",
+        items: state.posCart.map((c) => ({ name: c.name, qty: c.qty, price: c.price })),
+        notes,
+        total,
+        status: "Pendiente",
+        userAlias: state.userProfile.alias
+      });
+
+      await logAudit("Bar / POS", dest !== "directo" ? "Cargo a Cabaña" : "Venta Directa POS", `${destLabel} · Total: ${fmtMoney(total)}`);
+
+      const ticketHtml = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="font-bold text-sm">${esc(state.settings.hotelName)}</div>
+          <div class="text-[11px]">COMPROBANTE BAR / RESTAURANTE</div>
+          <div class="text-[10px]">${todayStr()} ${nowTimeStr()} · Atendió: ${esc(state.userProfile.alias)}</div>
+        </div>
+        <div class="text-xs mb-2"><strong>Destino:</strong> ${esc(destLabel)}</div>
+        <div class="space-y-1 text-xs border-b border-dashed border-slate-400 pb-2 mb-2">
+          ${state.posCart.map((c) => `<div class="flex justify-between"><span>${c.qty}x ${esc(c.name)}</span><span>${fmtMoney(c.price * c.qty)}</span></div>`).join("")}
+        </div>
+        <div class="flex justify-between font-bold text-sm">
+          <span>TOTAL (${dest !== "directo" ? "A CUENTA CABAÑA" : esc(method)}):</span>
+          <span>${fmtMoney(total)}</span>
+        </div>
+      `;
+      const wa = `*${state.settings.hotelName}* - Consumo Bar/Restaurante\nDestino: ${destLabel}\n${state.posCart.map((c) => `• ${c.qty}x ${c.name}: ${fmtMoney(c.price * c.qty)}`).join("\n")}\n*Total: ${fmtMoney(total)}*`;
+
+      state.posCart = [];
+      showToast("Pedido enviado a Comandas e Inventario actualizado");
+      openTicket(ticketHtml, wa);
+    };
+
+    // =========================================================================
+    // VIEW 6: COMANDAS EN VIVO (KDS)
+    // =========================================================================
+    function renderComandas(el) {
+      const pending = state.orders.filter((o) => o.status !== "Entregado");
+      const delivered = state.orders.filter((o) => o.status === "Entregado" && o.dateStr === todayStr());
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">Pedidos Activos en Cocina / Bar (${pending.length})</h3>
+          <button onclick="window.appNav('pos')" class="px-4 py-2 rounded-xl bg-forest-700 text-white text-xs font-semibold">+ Nuevo Pedido POS</button>
+        </div>
+
+        ${pending.length === 0 ? `
+          <div class="bg-white rounded-3xl border border-sand-200 p-12 text-center text-slate-400">
+            <i data-lucide="check-circle" class="w-10 h-10 mx-auto text-emerald-500 mb-2"></i>
+            <p class="font-semibold text-slate-700">¡Todo al día! No hay comandas pendientes.</p>
+          </div>
+        ` : `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${pending.map((o) => `
+              <div class="bg-white rounded-3xl border-2 border-amber-400 shadow-sm overflow-hidden flex flex-col justify-between">
+                <div>
+                  <div class="px-4 py-3 bg-amber-100 flex items-center justify-between">
+                    <span class="font-bold text-xs text-amber-950 truncate">${esc(o.destination)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">${esc(o.timeStr)}</span>
+                  </div>
+                  <div class="p-4 space-y-2">
+                    ${(o.items || []).map((it) => `
+                      <div class="flex items-center justify-between text-sm font-semibold text-slate-800 border-b border-slate-100 pb-1.5">
+                        <span><strong class="text-forest-700">${it.qty}x</strong> ${esc(it.name)}</span>
+                      </div>
+                    `).join("")}
+                    ${o.notes ? `<p class="text-xs bg-rose-50 text-rose-800 p-2 rounded-xl font-medium">Nota: ${esc(o.notes)}</p>` : ""}
+                    <p class="text-[11px] text-slate-400 pt-1">Solicitado por: <strong>${esc(o.userAlias)}</strong></p>
+                  </div>
+                </div>
+                <div class="p-3 bg-sand-50 border-t border-sand-200">
+                  <button onclick="window.markOrderDelivered('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="check" class="w-4 h-4"></i> Marcar como Entregado
+                  </button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `}
+
+        <div class="bg-white rounded-3xl border border-sand-200 p-6">
+          <h4 class="font-bold text-slate-800 text-sm mb-3">Entregados Hoy (${delivered.length})</h4>
+          <div class="space-y-2 text-xs">
+            ${delivered.slice(0, 10).map((o) => `
+              <div class="flex items-center justify-between py-2 border-b border-slate-100 text-slate-600">
+                <span><strong>${esc(o.timeStr)}</strong> · ${esc(o.destination)} · ${(o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Entregado</span>
+              </div>
+            `).join("") || `<p class="text-slate-400">Sin entregas hoy.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    window.markOrderDelivered = async (id) => {
+      await updateDoc(doc(db, "orders", id), { status: "Entregado", deliveredAt: new Date().toISOString() });
+      showToast("Comanda marcada como entregada");
+    };
+
+    // =========================================================================
+    // VIEW 7: INVENTARIO PLENO, RECETAS (ESCANDALLOS), COMPRAS, MERMAS Y CONTEO
+    // =========================================================================
+    function renderInventario(el) {
+      const sub = state.inventorySubTab;
+      const isAdmin = state.userProfile.role === "Administrador";
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-sand-200">
+            ${[
+              ["catalogo", "Insumos y Bodega"],
+              ["recetas", "Menú y Recetas"],
+              ["compras", "+ Ingreso Compras"],
+              ["mermas", "Ajuste / Merma"],
+              ["conteo", "Conteo Físico"]
+            ].map(([id, lbl]) => `
+              <button onclick="window.setInvSubTab('${id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === id ? "bg-forest-700 text-white" : "text-slate-600 hover:bg-sand-100"}">${lbl}</button>
+            `).join("")}
+          </div>
+          <div class="flex gap-2">
+            <button onclick="window.openInventoryItemModal()" class="px-4 py-2 rounded-xl bg-forest-700 text-white text-xs font-bold">+ Nuevo Insumo</button>
+            <button onclick="window.openMenuItemModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-forest-950 text-xs font-bold">+ Nuevo Plato / Producto Venta</button>
+          </div>
+        </div>
+
+        <div id="inv-sub-content"></div>
+      `;
+
+      const box = document.getElementById("inv-sub-content");
+
+      if (sub === "catalogo") {
+        box.innerHTML = `
+          <div class="bg-white rounded-3xl border border-sand-200 overflow-x-auto shadow-xs">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="bg-sand-50 border-b border-sand-200 text-slate-500 uppercase">
+                  <th class="p-3.5">Insumo / Producto</th>
+                  <th class="p-3.5">Unidad</th>
+                  <th class="p-3.5">Stock Actual</th>
+                  <th class="p-3.5">Stock Mínimo</th>
+                  ${isAdmin ? `<th class="p-3.5">Costo Unit.</th>` : ""}
+                  <th class="p-3.5 text-right">Estado / Acción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.inventory.map((item) => {
+                  const low = Number(item.stock) <= Number(item.minStock);
+                  return `
+                    <tr class="${low ? "bg-amber-50/60" : ""}">
+                      <td class="p-3.5 font-bold text-slate-800">${esc(item.name)}</td>
+                      <td class="p-3.5 text-slate-500">${esc(item.unit)}</td>
+                      <td class="p-3.5 font-extrabold ${low ? "text-rose-600" : "text-forest-800"}">${Number(item.stock).toFixed(2)}</td>
+                      <td class="p-3.5 text-slate-500">${Number(item.minStock).toFixed(2)}</td>
+                      ${isAdmin ? `<td class="p-3.5 font-medium">${fmtMoney(item.unitCost)}</td>` : ""}
+                      <td class="p-3.5 text-right space-x-2">
+                        ${low ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Reponer</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">OK</span>`}
+                        <button onclick="window.openInventoryItemModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-sand-100 hover:bg-sand-200 font-semibold">Editar</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("") || `<tr><td colspan="6" class="p-8 text-center text-slate-400">No hay insumos registrados.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (sub === "recetas") {
+        box.innerHTML = `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.menuItems.map((m) => {
+              let recipeCost = 0;
+              if (m.type === "directo" && m.directInventoryId) {
+                const inv = state.inventory.find((i) => i.id === m.directInventoryId);
+                recipeCost = Number(inv?.unitCost || 0);
+              } else if (m.type === "receta") {
+                (m.recipe || []).forEach((r) => {
+                  const inv = state.inventory.find((i) => i.id === r.inventoryId);
+                  recipeCost += Number(inv?.unitCost || 0) * Number(r.qty || 0);
+                });
+              }
+              return `
+                <div class="bg-white rounded-3xl border border-sand-200 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${m.type === "receta" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${m.type === "receta" ? "Plato con Receta" : "Producto Directo"}</span>
+                      <span class="font-extrabold text-forest-800">${fmtMoney(m.price)}</span>
+                    </div>
+                    <h4 class="font-bold text-slate-900 mt-2">${esc(m.name)}</h4>
+                    <p class="text-xs text-slate-400">${esc(m.category || "General")}</p>
+                    ${m.type === "receta" ? `
+                      <div class="mt-3 pt-2 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                        <p class="font-bold text-[11px] uppercase text-slate-400">Escandallo:</p>
+                        ${(m.recipe || []).map((r) => `<div>• ${r.qty} ${esc(r.unit)} de <strong>${esc(r.name)}</strong></div>`).join("")}
+                      </div>
+                    ` : ""}
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    ${isAdmin ? `<span class="text-slate-500">Costo: <strong>${fmtMoney(recipeCost)}</strong> · Margen: <strong class="text-emerald-700">${fmtMoney(m.price - recipeCost)}</strong></span>` : `<span></span>`}
+                    <button onclick="window.deleteMenuItem('${m.id}')" class="text-rose-600 font-semibold hover:underline">Eliminar</button>
+                  </div>
+                </div>
+              `;
+            }).join("") || `<div class="col-span-3 bg-white p-8 rounded-3xl text-center text-slate-400 text-sm">Aún no has creado platos ni productos de venta.</div>`}
+          </div>
+        `;
+      } else if (sub === "compras") {
+        box.innerHTML = `
+          <div class="max-w-lg bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 mb-4">Ingreso de Compras a Bodega</h3>
+            <form id="form-inv-purchase" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Insumo / Producto *</label>
+                <select id="pur-item" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  ${state.inventory.map((i) => `<option value="${i.id}">${esc(i.name)} (Stock: ${i.stock} ${i.unit})</option>`).join("")}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad Ingresada *</label>
+                  <input type="number" step="0.01" min="0.01" id="pur-qty" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nuevo Costo Unitario ($)</label>
+                  <input type="number" step="0.0001" min="0" id="pur-cost" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Proveedor / Factura</label>
+                <input type="text" id="pur-note" placeholder="Ej. Distribuidora Central Fact #0045" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Sumar al Inventario</button>
+            </form>
+          </div>
+        `;
+        document.getElementById("form-inv-purchase").onsubmit = async (e) => {
+          e.preventDefault();
+          const id = document.getElementById("pur-item").value;
+          const qty = Number(document.getElementById("pur-qty").value);
+          const unitCost = Number(document.getElementById("pur-cost").value);
+          const note = document.getElementById("pur-note").value.trim();
+          const item = state.inventory.find((i) => i.id === id);
+          await updateDoc(doc(db, "inventory", id), { stock: increment(qty), unitCost });
+          await logAudit("Inventario", "Ingreso Compra", `+${qty} ${item.unit} de ${item.name} (${note})`);
+          showToast("Compra registrada y stock actualizado");
+          e.target.reset();
+        };
+      } else if (sub === "mermas") {
+        box.innerHTML = `
+          <div class="max-w-lg bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <h3 class="font-bold text-rose-800 mb-1">Registro de Ajuste / Merma</h3>
+            <p class="text-xs text-slate-500 mb-4">Descuenta unidades del inventario por roturas, vencimientos o cortesías sin afectar caja.</p>
+            <form id="form-inv-merma" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Insumo afectado *</label>
+                <select id="mer-item" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  ${state.inventory.map((i) => `<option value="${i.id}">${esc(i.name)} (Stock: ${i.stock} ${i.unit})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad a descontar *</label>
+                <input type="number" step="0.01" min="0.01" id="mer-qty" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Motivo Obligatorio *</label>
+                <input type="text" id="mer-reason" required placeholder="Ej. Botella rota en barra / Producto vencido" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Registrar Merma y Descontar</button>
+            </form>
+          </div>
+        `;
+        document.getElementById("form-inv-merma").onsubmit = async (e) => {
+          e.preventDefault();
+          const id = document.getElementById("mer-item").value;
+          const qty = Number(document.getElementById("mer-qty").value);
+          const reason = document.getElementById("mer-reason").value.trim();
+          const item = state.inventory.find((i) => i.id === id);
+          await updateDoc(doc(db, "inventory", id), { stock: increment(-qty) });
+          await logAudit("Inventario", "Merma / Ajuste", `-${qty} ${item.unit} de ${item.name} · Motivo: ${reason}`);
+          showToast("Merma registrada en bitácora", "warning");
+          e.target.reset();
+        };
+      } else if (sub === "conteo") {
+        box.innerHTML = `
+          <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900">Auditoría de Conteo Físico</h3>
+                <p class="text-xs text-slate-500">Compara el stock teórico del sistema contra el conteo real en bodega.</p>
+              </div>
+              <button onclick="window.applyPhysicalAudit()" class="px-4 py-2.5 rounded-xl bg-forest-700 text-white text-xs font-bold">Aplicar Ajustes de Auditoría</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                    <th class="py-2.5 px-2">Insumo</th>
+                    <th class="py-2.5 px-2">Unidad</th>
+                    <th class="py-2.5 px-2">Stock Sistema</th>
+                    <th class="py-2.5 px-2">Conteo Físico Real</th>
+                    <th class="py-2.5 px-2">Diferencia</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.inventory.map((i) => `
+                    <tr>
+                      <td class="py-2.5 px-2 font-bold">${esc(i.name)}</td>
+                      <td class="py-2.5 px-2 text-slate-500">${esc(i.unit)}</td>
+                      <td class="py-2.5 px-2 font-semibold">${Number(i.stock).toFixed(2)}</td>
+                      <td class="py-2.5 px-2">
+                        <input type="number" step="0.01" data-inv-id="${i.id}" data-sys-stock="${i.stock}" value="${Number(i.stock).toFixed(2)}" class="audit-phys-input w-24 px-2.5 py-1 rounded-lg border border-slate-300 font-bold" />
+                      </td>
+                      <td id="diff-${i.id}" class="py-2.5 px-2 font-bold text-slate-400">0.00</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        document.querySelectorAll(".audit-phys-input").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const id = inp.dataset.invId;
+            const sys = Number(inp.dataset.sysStock);
+            const phys = Number(inp.value || 0);
+            const diff = phys - sys;
+            const cell = document.getElementById(`diff-${id}`);
+            cell.textContent = (diff > 0 ? "+" : "") + diff.toFixed(2);
+            cell.className = `py-2.5 px-2 font-bold ${diff < 0 ? "text-rose-600" : diff > 0 ? "text-emerald-600" : "text-slate-400"}`;
+          });
+        });
+      }
+    }
+
+    window.setInvSubTab = (t) => { state.inventorySubTab = t; renderCurrentTab(); };
+
+    window.applyPhysicalAudit = async () => {
+      const inputs = document.querySelectorAll(".audit-phys-input");
+      let changes = 0;
+      for (const inp of inputs) {
+        const id = inp.dataset.invId;
+        const sys = Number(inp.dataset.sysStock);
+        const phys = Number(inp.value);
+        if (Math.abs(phys - sys) > 0.001) {
+          await updateDoc(doc(db, "inventory", id), { stock: phys });
+          changes++;
+        }
+      }
+      if (changes > 0) {
+        await logAudit("Inventario", "Conteo Físico", `Se ajustaron ${changes} productos tras conteo físico`);
+        showToast(`Se actualizaron ${changes} productos`);
+      } else {
+        showToast("No hubo diferencias que ajustar");
+      }
+    };
+
+    window.openInventoryItemModal = (id = null) => {
+      const item = id ? state.inventory.find((i) => i.id === id) : null;
+      openModal(item ? "Editar Insumo" : "Nuevo Insumo de Inventario", `
+        <form id="form-inv-item" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Insumo / Bebida *</label>
+            <input type="text" id="inv-name" required value="${esc(item?.name || "")}" placeholder="Ej. Pechuga de Pollo / Cerveza Pilsener" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unidad de Medida *</label>
+              <select id="inv-unit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                ${["unidad", "gramos", "mililitros", "onzas"].map((u) => `<option value="${u}" ${item?.unit === u ? "selected" : ""}>${u}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Costo Unitario ($)</label>
+              <input type="number" step="0.0001" min="0" id="inv-cost" value="${item?.unitCost || 0}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Actual *</label>
+              <input type="number" step="0.01" id="inv-stock" value="${item?.stock ?? 0}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Mínimo Alerta *</label>
+              <input type="number" step="0.01" id="inv-min" value="${item?.minStock ?? 5}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Guardar Insumo</button>
+        </form>
+      `, "max-w-md");
+
+      document.getElementById("form-inv-item").onsubmit = async (e) => {
+        e.preventDefault();
+        const data = {
+          name: document.getElementById("inv-name").value.trim(),
+          unit: document.getElementById("inv-unit").value,
+          unitCost: Number(document.getElementById("inv-cost").value),
+          stock: Number(document.getElementById("inv-stock").value),
+          minStock: Number(document.getElementById("inv-min").value)
+        };
+        if (item) {
+          await updateDoc(doc(db, "inventory", item.id), data);
+          showToast("Insumo actualizado");
+        } else {
+          await addDoc(collection(db, "inventory"), data);
+          await logAudit("Inventario", "Nuevo Insumo", `${data.name} (${data.stock} ${data.unit})`);
+          showToast("Insumo creado");
+        }
+        closeModal();
+      };
+    };
+
+    window.openMenuItemModal = () => {
+      if (state.inventory.length === 0) {
+        showToast("Crea primero al menos un insumo en inventario.", "warning");
+        return;
+      }
+      openModal("Crear Producto de Venta / Plato con Receta", `
+        <form id="form-menu-item" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre en Carta / POS *</label>
+              <input type="text" id="mn-name" required placeholder="Ej. Trucha a la Plancha / Mojito" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría *</label>
+              <input type="text" id="mn-cat" required value="Platos Fuertes" placeholder="Bebidas, Cocteles, Platos..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Precio Venta Público ($) *</label>
+              <input type="number" step="0.01" min="0" id="mn-price" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Modalidad de Descuento *</label>
+              <select id="mn-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="directo">Producto Directo (1 a 1)</option>
+                <option value="receta">Plato / Coctel con Receta (Escandallo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="mn-direct-box" class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Insumo vinculado (descuenta 1 unidad por venta)</label>
+            <select id="mn-direct-inv" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              ${state.inventory.map((i) => `<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join("")}
+            </select>
+          </div>
+
+          <div id="mn-recipe-box" class="hidden bg-amber-50/60 p-4 rounded-2xl border border-amber-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-900 uppercase">Ingredientes de la Receta</span>
+              <button type="button" onclick="window.addRecipeIngredientRow()" class="px-3 py-1 rounded-lg bg-amber-500 text-forest-950 text-xs font-bold">+ Ingrediente</button>
+            </div>
+            <div id="recipe-rows-container" class="space-y-2"></div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Guardar en Carta POS</button>
+        </form>
+      `);
+
+      document.getElementById("mn-type").onchange = (e) => {
+        const isRec = e.target.value === "receta";
+        document.getElementById("mn-direct-box").classList.toggle("hidden", isRec);
+        document.getElementById("mn-recipe-box").classList.toggle("hidden", !isRec);
+        if (isRec && document.getElementById("recipe-rows-container").children.length === 0) {
+          window.addRecipeIngredientRow();
+        }
+      };
+
+      document.getElementById("form-menu-item").onsubmit = async (e) => {
+        e.preventDefault();
+        const type = document.getElementById("mn-type").value;
+        const payload = {
+          name: document.getElementById("mn-name").value.trim(),
+          category: document.getElementById("mn-cat").value.trim(),
+          price: Number(document.getElementById("mn-price").value),
+          type
+        };
+
+        if (type === "directo") {
+          payload.directInventoryId = document.getElementById("mn-direct-inv").value;
+        } else {
+          const rows = document.querySelectorAll(".recipe-ing-row");
+          payload.recipe = Array.from(rows).map((row) => {
+            const invId = row.querySelector(".rec-inv-select").value;
+            const qty = Number(row.querySelector(".rec-inv-qty").value);
+            const invObj = state.inventory.find((i) => i.id === invId);
+            return { inventoryId: invId, name: invObj.name, unit: invObj.unit, qty };
+          }).filter((r) => r.qty > 0);
+        }
+
+        await addDoc(collection(db, "menu_items"), payload);
+        await logAudit("Inventario", "Nuevo Producto Carta", `${payload.name} (${type})`);
+        showToast("Producto agregado al POS");
+        closeModal();
+      };
+    };
+
+    window.addRecipeIngredientRow = () => {
+      const container = document.getElementById("recipe-rows-container");
+      const div = document.createElement("div");
+      div.className = "recipe-ing-row flex items-center gap-2";
+      div.innerHTML = `
+        <select class="rec-inv-select flex-1 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+          ${state.inventory.map((i) => `<option value="${i.id}">${esc(i.name)} (${i.unit})</option>`).join("")}
+        </select>
+        <input type="number" step="0.01" min="0.01" placeholder="Cant." required class="rec-inv-qty w-24 px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+        <button type="button" onclick="this.parentElement.remove()" class="p-2 text-rose-600 font-bold">&times;</button>
+      `;
+      container.appendChild(div);
+    };
+
+    window.deleteMenuItem = async (id) => {
+      if (!confirm("¿Eliminar este producto de la carta?")) return;
+      await deleteDoc(doc(db, "menu_items", id));
+      showToast("Producto eliminado", "warning");
+    };
+
+    // =========================================================================
+    // VIEW 8: CAJA DIARIA Y ARQUEO
+    // =========================================================================
+    function renderCaja(el) {
+      const openShift = getOpenShift();
+      const today = todayStr();
+      const shiftTx = openShift
+        ? state.transactions.filter((t) => t.timestamp >= openShift.openedAt)
+        : state.transactions.filter((t) => t.dateStr === today);
+
+      const byMethod = { Efectivo: 0, Transferencia: 0, Tarjeta: 0 };
+      const byArea = { "Cabañas": 0, "Piscina": 0, "Bar / Restaurante": 0 };
+
+      shiftTx.forEach((t) => {
+        const amt = Number(t.amount || 0);
+        if (byMethod[t.method] !== undefined) byMethod[t.method] += amt;
+        if (byArea[t.area] !== undefined) byArea[t.area] += amt;
+      });
+
+      const expectedCash = (openShift ? Number(openShift.initialCash || 0) : 0) + byMethod.Efectivo;
+
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs space-y-4">
+            ${!openShift ? `
+              <div class="text-center py-4">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3"><i data-lucide="lock" class="w-6 h-6"></i></div>
+                <h3 class="font-bold text-slate-900">Turno de Caja Cerrado</h3>
+                <p class="text-xs text-slate-500 mt-1">Inicia un nuevo turno declarando la base de efectivo en gaveta.</p>
+              </div>
+              <form id="form-open-shift" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Base Inicial en Efectivo ($) *</label>
+                  <input type="number" step="0.01" min="0" id="shift-init-cash" value="50.00" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm">Abrir Turno de Caja</button>
+              </form>
+            ` : `
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">TURNO ABIERTO</span>
+                  <p class="text-xs text-slate-500 mt-1">Abierto por: <strong>${esc(openShift.openedByAlias)}</strong></p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] text-slate-400">Base Inicial</p>
+                  <p class="font-bold text-slate-800">${fmtMoney(openShift.initialCash)}</p>
+                </div>
+              </div>
+
+              <div class="bg-sand-50 p-4 rounded-2xl border border-sand-200 space-y-2 text-xs">
+                <div class="flex justify-between"><span>Base inicial:</span><strong>${fmtMoney(openShift.initialCash)}</strong></div>
+                <div class="flex justify-between"><span>Ventas Efectivo:</span><strong>+ ${fmtMoney(byMethod.Efectivo)}</strong></div>
+                <div class="flex justify-between text-sm font-extrabold text-forest-800 pt-2 border-t border-sand-300">
+                  <span>EFECTIVO ESPERADO:</span>
+                  <span>${fmtMoney(expectedCash)}</span>
+                </div>
+              </div>
+
+              <form id="form-close-shift" class="space-y-3 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Efectivo Contado / Declarado ($) *</label>
+                  <input type="number" step="0.01" min="0" id="shift-declared-cash" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Cerrar Turno y Realizar Arqueo</button>
+              </form>
+            `}
+          </div>
+
+          <div class="lg:col-span-2 space-y-5">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-xs">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-3">Ingresos por Método de Pago</h4>
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex justify-between"><span>💵 Efectivo</span><strong>${fmtMoney(byMethod.Efectivo)}</strong></div>
+                  <div class="flex justify-between"><span>🏦 Transferencia</span><strong>${fmtMoney(byMethod.Transferencia)}</strong></div>
+                  <div class="flex justify-between"><span>💳 Tarjeta</span><strong>${fmtMoney(byMethod.Tarjeta)}</strong></div>
+                </div>
+              </div>
+              <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-xs">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-3">Ingresos por Área Operativa</h4>
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex justify-between"><span>🏡 Cabañas</span><strong>${fmtMoney(byArea["Cabañas"])}</strong></div>
+                  <div class="flex justify-between"><span>🏊 Piscina</span><strong>${fmtMoney(byArea["Piscina"])}</strong></div>
+                  <div class="flex justify-between"><span>🍽️ Bar / Restaurante</span><strong>${fmtMoney(byArea["Bar / Restaurante"])}</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-sand-200 p-5 shadow-xs">
+              <h4 class="font-bold text-slate-900 text-sm mb-3">Historial de Cierres de Caja</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                      <th class="py-2">Fecha Cierre</th>
+                      <th class="py-2">Responsable</th>
+                      <th class="py-2">Esperado</th>
+                      <th class="py-2">Declarado</th>
+                      <th class="py-2">Diferencia</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${state.shifts.filter((s) => s.status === "closed").slice(0, 8).map((s) => {
+                      const diff = Number(s.declaredCash || 0) - Number(s.expectedCash || 0);
+                      return `
+                        <tr>
+                          <td class="py-2.5">${fmtDateTime(s.closedAt)}</td>
+                          <td class="py-2.5 font-semibold">${esc(s.closedByAlias)}</td>
+                          <td class="py-2.5">${fmtMoney(s.expectedCash)}</td>
+                          <td class="py-2.5 font-bold">${fmtMoney(s.declaredCash)}</td>
+                          <td class="py-2.5 font-bold ${diff < 0 ? "text-rose-600" : diff > 0 ? "text-emerald-600" : "text-slate-600"}">${diff >= 0 ? "+" : ""}${fmtMoney(diff)}</td>
+                        </tr>
+                      `;
+                    }).join("") || `<tr><td colspan="5" class="py-6 text-center text-slate-400">Sin cierres registrados.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!openShift) {
+        document.getElementById("form-open-shift").onsubmit = async (e) => {
+          e.preventDefault();
+          const initialCash = Number(document.getElementById("shift-init-cash").value);
+          await addDoc(collection(db, "shifts"), {
+            status: "open",
+            openedAt: new Date().toISOString(),
+            openedByAlias: state.userProfile.alias,
+            initialCash
+          });
+          await logAudit("Caja", "Apertura de Turno", `Base inicial: ${fmtMoney(initialCash)}`);
+          showToast("Turno de caja abierto");
+        };
+      } else {
+        document.getElementById("form-close-shift").onsubmit = async (e) => {
+          e.preventDefault();
+          const declaredCash = Number(document.getElementById("shift-declared-cash").value);
+          const diff = declaredCash - expectedCash;
+          await updateDoc(doc(db, "shifts", openShift.id), {
+            status: "closed",
+            closedAt: new Date().toISOString(),
+            closedByAlias: state.userProfile.alias,
+            expectedCash,
+            declaredCash,
+            difference: diff,
+            breakdownMethod: byMethod,
+            breakdownArea: byArea
+          });
+          await logAudit("Caja", "Cierre de Turno", `Esperado: ${fmtMoney(expectedCash)} · Declarado: ${fmtMoney(declaredCash)} · Dif: ${fmtMoney(diff)}`);
+          showToast("Caja cerrada correctamente");
+
+          const html = `
+            <div class="text-center border-b border-dashed border-slate-400 pb-2 mb-2">
+              <div class="font-bold text-sm">${esc(state.settings.hotelName)}</div>
+              <div class="text-xs font-bold">ARQUEO Y CIERRE DE CAJA</div>
+              <div class="text-[10px]">${todayStr()} ${nowTimeStr()}</div>
+              <div class="text-[10px]">Cajero: ${esc(state.userProfile.alias)}</div>
+            </div>
+            <div class="space-y-1 text-xs border-b border-dashed border-slate-400 pb-2 mb-2">
+              <div class="flex justify-between"><span>Base Inicial:</span><span>${fmtMoney(openShift.initialCash)}</span></div>
+              <div class="flex justify-between"><span>Ventas Efectivo:</span><span>${fmtMoney(byMethod.Efectivo)}</span></div>
+              <div class="flex justify-between"><span>Transferencias:</span><span>${fmtMoney(byMethod.Transferencia)}</span></div>
+              <div class="flex justify-between"><span>Tarjetas:</span><span>${fmtMoney(byMethod.Tarjeta)}</span></div>
+            </div>
+            <div class="space-y-1 text-xs border-b border-dashed border-slate-400 pb-2 mb-2">
+              <div class="flex justify-between"><span>Cabañas:</span><span>${fmtMoney(byArea["Cabañas"])}</span></div>
+              <div class="flex justify-between"><span>Piscina:</span><span>${fmtMoney(byArea["Piscina"])}</span></div>
+              <div class="flex justify-between"><span>Bar/Restaurante:</span><span>${fmtMoney(byArea["Bar / Restaurante"])}</span></div>
+            </div>
+            <div class="space-y-1 text-xs font-bold">
+              <div class="flex justify-between"><span>EFECTIVO ESPERADO:</span><span>${fmtMoney(expectedCash)}</span></div>
+              <div class="flex justify-between"><span>EFECTIVO DECLARADO:</span><span>${fmtMoney(declaredCash)}</span></div>
+              <div class="flex justify-between"><span>DIFERENCIA:</span><span>${fmtMoney(diff)}</span></div>
+            </div>
+          `;
+          const wa = `*Cierre de Caja - ${state.settings.hotelName}*\nResponsable: ${state.userProfile.alias}\nEfectivo Esperado: ${fmtMoney(expectedCash)}\nEfectivo Declarado: ${fmtMoney(declaredCash)}\nDiferencia: ${fmtMoney(diff)}`;
+          openTicket(html, wa);
+        };
+      }
+    }
+
+    // =========================================================================
+    // VIEW 9: CLIENTES Y VEHÍCULOS
+    // =========================================================================
+    function renderClientes(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Directorio de Huéspedes y Placas (${state.clients.length})</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                  <th class="py-2.5 px-2">Cédula / RUC</th>
+                  <th class="py-2.5 px-2">Nombre Completo</th>
+                  <th class="py-2.5 px-2">Teléfono</th>
+                  <th class="py-2.5 px-2">Placa Vehículo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.clients.map((c) => `
+                  <tr>
+                    <td class="py-3 px-2 font-bold">${esc(c.document)}</td>
+                    <td class="py-3 px-2 font-medium text-slate-800">${esc(c.name)}</td>
+                    <td class="py-3 px-2 text-slate-600">${esc(c.phone || "-")}</td>
+                    <td class="py-3 px-2"><span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">${esc(c.plate || "Sin vehículo")}</span></td>
+                  </tr>
+                `).join("") || `<tr><td colspan="4" class="py-8 text-center text-slate-400">Los clientes se guardan automáticamente al registrar un Check-In o Reserva.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 10: REPORTES Y EXPORTACIÓN CSV (EXCEL)
+    // =========================================================================
+    function renderReportes(el) {
+      const today = todayStr();
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex flex-wrap gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Desde</label>
+                <input type="date" id="rep-from" value="${today}" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Hasta</label>
+                <input type="date" id="rep-to" value="${today}" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+              </div>
+              <button onclick="window.filterReportsTable()" class="px-4 py-2 rounded-xl bg-forest-700 text-white text-xs font-bold self-end">Filtrar</button>
+            </div>
+            <button onclick="window.exportReportsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i> Exportar CSV (Excel)
+            </button>
+          </div>
+
+          <div id="rep-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                  <th class="py-2.5 px-2">Fecha / Hora</th>
+                  <th class="py-2.5 px-2">Área</th>
+                  <th class="py-2.5 px-2">Concepto</th>
+                  <th class="py-2.5 px-2">Método</th>
+                  <th class="py-2.5 px-2">Usuario</th>
+                  <th class="py-2.5 px-2 text-right">Monto</th>
+                </tr>
+              </thead>
+              <tbody id="rep-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      window.filterReportsTable();
+    }
+
+    window.filterReportsTable = () => {
+      const from = document.getElementById("rep-from").value;
+      const to = document.getElementById("rep-to").value;
+      const filtered = state.transactions.filter((t) => t.dateStr >= from && t.dateStr <= to);
+
+      const total = filtered.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const cab = filtered.filter((t) => t.area === "Cabañas").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const pis = filtered.filter((t) => t.area === "Piscina").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const bar = filtered.filter((t) => t.area === "Bar / Restaurante").reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      document.getElementById("rep-summary-cards").innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-forest-50 border border-forest-200"><p class="text-[11px] text-forest-700 font-semibold">TOTAL PERÍODO</p><p class="text-lg font-extrabold text-forest-900">${fmtMoney(total)}</p></div>
+        <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200"><p class="text-[11px] text-slate-500 font-semibold">CABAÑAS</p><p class="text-lg font-bold">${fmtMoney(cab)}</p></div>
+        <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200"><p class="text-[11px] text-slate-500 font-semibold">PISCINA</p><p class="text-lg font-bold">${fmtMoney(pis)}</p></div>
+        <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200"><p class="text-[11px] text-slate-500 font-semibold">BAR / REST.</p><p class="text-lg font-bold">${fmtMoney(bar)}</p></div>
+      `;
+
+      document.getElementById("rep-table-body").innerHTML = filtered.map((t) => `
+        <tr>
+          <td class="py-2.5 px-2">${esc(t.dateStr)} ${esc(t.timeStr)}</td>
+          <td class="py-2.5 px-2 font-semibold">${esc(t.area)}</td>
+          <td class="py-2.5 px-2">${esc(t.concept)}</td>
+          <td class="py-2.5 px-2">${esc(t.method)}</td>
+          <td class="py-2.5 px-2">${esc(t.userAlias)}</td>
+          <td class="py-2.5 px-2 text-right font-bold text-emerald-700">${fmtMoney(t.amount)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-8 text-center text-slate-400">Sin transacciones en este rango.</td></tr>`;
+    };
+
+    window.exportReportsCSV = () => {
+      const from = document.getElementById("rep-from").value;
+      const to = document.getElementById("rep-to").value;
+      const filtered = state.transactions.filter((t) => t.dateStr >= from && t.dateStr <= to);
+      const rows = [["Fecha", "Hora", "Area", "Concepto", "Metodo", "Usuario", "Monto"]];
+      filtered.forEach((t) => rows.push([t.dateStr, t.timeStr, t.area, `"${(t.concept || "").replace(/"/g, '""')}"`, t.method, t.userAlias, Number(t.amount || 0).toFixed(2)]));
+      const csvContent = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Reporte_Hosteria_${from}_a_${to}.csv`;
+      link.click();
+    };
+
+    // =========================================================================
+    // VIEW 11: USUARIOS AUTORIZADOS Y ROLES (LISTA BLANCA)
+    // =========================================================================
+    function renderUsuarios(el) {
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs h-fit">
+            <h3 class="font-bold text-slate-900 mb-1">Autorizar Nuevo Usuario</h3>
+            <p class="text-xs text-slate-500 mb-4">Solo los correos Gmail registrados aquí podrán ingresar al sistema.</p>
+            <form id="form-add-user" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo Gmail Autorizado *</label>
+                <input type="email" id="usr-email" required placeholder="empleado@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de Usuario / Alias *</label>
+                <input type="text" id="usr-alias" required placeholder="Ej. Elena - Bar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rol Operativo *</label>
+                <select id="usr-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Recepción">Recepción</option>
+                  <option value="Bar / Cocina">Bar / Cocina</option>
+                  <option value="Administrador">Administrador</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Guardar Usuario</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+            <h3 class="font-bold text-slate-900 mb-4">Lista Blanca de Usuarios (${state.users.length})</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                    <th class="py-2.5 px-2">Alias / Identidad</th>
+                    <th class="py-2.5 px-2">Correo Gmail</th>
+                    <th class="py-2.5 px-2">Rol</th>
+                    <th class="py-2.5 px-2 text-right">Acceso</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.users.map((u) => `
+                    <tr>
+                      <td class="py-3 px-2 font-bold text-slate-800">${esc(u.alias)}</td>
+                      <td class="py-3 px-2 text-slate-500">${esc(u.email)}</td>
+                      <td class="py-3 px-2"><span class="px-2.5 py-0.5 rounded-full bg-forest-50 text-forest-800 font-bold">${esc(u.role)}</span></td>
+                      <td class="py-3 px-2 text-right">
+                        <button onclick="window.toggleUserActive('${esc(u.email)}', ${u.active !== false})" class="px-3 py-1 rounded-lg font-semibold ${u.active !== false ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}">
+                          ${u.active !== false ? "Activo" : "Bloqueado"}
+                        </button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("form-add-user").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("usr-email").value.toLowerCase().trim();
+        const alias = document.getElementById("usr-alias").value.trim();
+        const role = document.getElementById("usr-role").value;
+        await setDoc(doc(db, "users", email), {
+          email,
+          alias,
+          role,
+          active: true,
+          createdAt: new Date().toISOString()
+        });
+        await logAudit("Usuarios", "Autorización Usuario", `Alias: ${alias} · Rol: ${role}`);
+        showToast("Usuario autorizado en lista blanca");
+        e.target.reset();
+      };
+    }
+
+    window.toggleUserActive = async (email, currentActive) => {
+      if (email === state.userProfile.email) {
+        showToast("No puedes bloquear tu propia cuenta activa.", "warning");
+        return;
+      }
+      await updateDoc(doc(db, "users", email), { active: !currentActive });
+      await logAudit("Usuarios", "Cambio Estado Acceso", `Usuario ${email} -> ${!currentActive ? "Activo" : "Bloqueado"}`);
+      showToast("Estado de acceso actualizado");
+    };
+
+    // =========================================================================
+    // VIEW 12: BITÁCORA DE AUDITORÍA (SOLO POR NOMBRE DE USUARIO / ALIAS)
+    // =========================================================================
+    function renderBitacora(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl border border-sand-200 p-6 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900">Bitácora de Auditoría del Sistema</h3>
+              <p class="text-xs text-slate-500">Trazabilidad completa identificada por Alias de Usuario (privacidad de correos protegida).</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                  <th class="py-2.5 px-2">Fecha</th>
+                  <th class="py-2.5 px-2">Hora</th>
+                  <th class="py-2.5 px-2">Usuario (Alias)</th>
+                  <th class="py-2.5 px-2">Módulo</th>
+                  <th class="py-2.5 px-2">Acción</th>
+                  <th class="py-2.5 px-2">Detalle</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.auditLogs.map((l) => `
+                  <tr>
+                    <td class="py-2.5 px-2 text-slate-500">${esc(l.dateStr)}</td>
+                    <td class="py-2.5 px-2 text-slate-500">${esc(l.timeStr)}</td>
+                    <td class="py-2.5 px-2 font-bold text-forest-800">${esc(l.userAlias)}</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md bg-sand-100 font-semibold">${esc(l.module)}</span></td>
+                    <td class="py-2.5 px-2 font-semibold text-slate-800">${esc(l.action)}</td>
+                    <td class="py-2.5 px-2 text-slate-600">${esc(l.details)}</td>
+                  </tr>
+                `).join("") || `<tr><td colspan="6" class="py-8 text-center text-slate-400">Sin registros de auditoría aún.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
