@@ -255,6 +255,17 @@
         </div>
       </div>
 
+      <!-- Puesto / Local activo -->
+      <div class="px-4 py-2 bg-forest-950/80 border-b border-forest-800/60 flex items-center justify-between gap-2 text-xs">
+        <span class="text-forest-300 flex items-center gap-1 shrink-0">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Puesto:
+        </span>
+        <span id="fixed-location-badge" class="hidden font-bold text-amber-300 truncate">Principal</span>
+        <select id="active-location-select" onchange="changeActiveLocation(this.value)" class="bg-forest-900 text-amber-300 font-bold text-[11px] rounded-lg px-2 py-1 border border-forest-700 outline-none max-w-[145px]">
+          <option value="Todos">Todos los puestos</option>
+        </select>
+      </div>
+
       <!-- Navegación -->
       <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-sm">
         <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-forest-100 hover:bg-forest-900 transition">
@@ -834,6 +845,18 @@
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Hasta</label>
                 <input type="date" id="rep-date-to" onchange="renderReports()" class="text-xs border border-slate-300 rounded-xl px-3 py-2" />
               </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Puesto / Local</label>
+                <select id="rep-filter-location" onchange="renderReports()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="Todos">Todos los puestos</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Trabajador</label>
+                <select id="rep-filter-worker" onchange="renderReports()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="Todos">Todos los trabajadores</option>
+                </select>
+              </div>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="rep-summary-cards"></div>
@@ -845,14 +868,31 @@
         <!-- =============================================================== -->
         <section id="tab-users" class="tab-section hidden space-y-6">
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Trabajadores y Bitácora</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Crea cuentas con usuario y contraseña para tu equipo (sin necesidad de correo electrónico)</p>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Puestos, Trabajadores y Bitácora</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Gestiona puestos de trabajo independientes, cuentas del equipo e historial individual por trabajador</p>
+          </div>
+
+          <!-- Gestión de Locales / Puestos de Trabajo -->
+          <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Locales / Puestos de Trabajo</h3>
+                <p class="text-xs text-slate-500">Crea puestos independientes (ej. Admisión, Restaurante, Piscina) para separar cajas e historial.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input type="text" id="new-location-name" placeholder="Nombre del puesto (ej. Admisión)" class="text-xs border border-slate-300 rounded-xl px-3 py-2" />
+                <button onclick="createLocationPlace()" class="bg-amber-500 hover:bg-amber-600 text-forest-950 text-xs font-bold rounded-xl px-4 py-2">
+                  + Crear Puesto
+                </button>
+              </div>
+            </div>
+            <div id="locations-badges-list" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
           <!-- Formulario crear trabajador con Usuario y Contraseña -->
           <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm space-y-4">
             <h3 class="font-bold text-slate-900 text-sm">Crear Nuevo Trabajador</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
               <input type="text" id="new-staff-username" placeholder="Usuario (ej. recepcion1)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
               <input type="text" id="new-staff-password" placeholder="Contraseña (mín. 4 car.)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
               <input type="text" id="new-staff-alias" placeholder="Nombre / Alias (ej. Elena)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
@@ -860,6 +900,9 @@
                 <option value="Recepción">Recepción</option>
                 <option value="Bar / Cocina">Bar / Cocina</option>
                 <option value="Administrador">Administrador</option>
+              </select>
+              <select id="new-staff-location" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
+                <option value="Todos">Todos los puestos</option>
               </select>
               <button onclick="createStaffAccount()" class="bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold rounded-xl py-2.5 px-4">
                 Crear Trabajador
@@ -873,6 +916,7 @@
                     <th class="p-2.5">Usuario de Acceso</th>
                     <th class="p-2.5">Nombre / Alias</th>
                     <th class="p-2.5">Rol</th>
+                    <th class="p-2.5">Puesto Asignado</th>
                     <th class="p-2.5">Estado</th>
                     <th class="p-2.5 text-right">Acciones</th>
                   </tr>
@@ -891,6 +935,7 @@
                   <tr>
                     <th class="p-2.5">Fecha</th>
                     <th class="p-2.5">Hora</th>
+                    <th class="p-2.5">Puesto</th>
                     <th class="p-2.5">Módulo</th>
                     <th class="p-2.5">Acción Realizada</th>
                     <th class="p-2.5">Usuario (Alias)</th>
@@ -1453,6 +1498,67 @@ void loop() {
     </div>
   </div>
 
+  <!-- MODAL 13: EDITAR PUESTO Y ROL DE TRABAJADOR -->
+  <div id="modal-staff-edit" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-900">Editar Puesto y Rol</h3>
+        <button onclick="closeModal('modal-staff-edit')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="edit-staff-username" />
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-600">Trabajador: <strong id="edit-staff-label"></strong></p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nombre / Alias</label>
+          <input type="text" id="edit-staff-alias" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Rol Operativo</label>
+          <select id="edit-staff-role" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+            <option value="Recepción">Recepción</option>
+            <option value="Bar / Cocina">Bar / Cocina</option>
+            <option value="Administrador">Administrador</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Puesto / Local Asignado</label>
+          <select id="edit-staff-location" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+            <option value="Todos">Todos los puestos</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-staff-edit')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="saveStaffAssignment()" class="px-5 py-2 rounded-xl bg-forest-800 text-white text-xs font-bold">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 14: HISTORIAL INDIVIDUAL DE TRABAJADOR -->
+  <div id="modal-staff-history" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="history-staff-title" class="font-bold text-lg text-slate-900">Historial de Trabajador</h3>
+          <p id="history-staff-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('modal-staff-history')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex flex-wrap items-end gap-3 bg-sand-50 p-3 rounded-2xl border border-sand-200 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Desde</label>
+          <input type="date" id="hist-date-from" onchange="refreshCurrentStaffHistory()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Hasta</label>
+          <input type="date" id="hist-date-to" onchange="refreshCurrentStaffHistory()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5" />
+        </div>
+        <button onclick="setHistoryAllDates()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-semibold hover:bg-slate-100">Todo el historial</button>
+      </div>
+      <div id="history-staff-body" class="space-y-4 text-xs max-h-[62vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICACIONES -->
   <div id="toast-container" class="fixed bottom-16 lg:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1531,6 +1637,9 @@ void loop() {
       auditLogs: [],
       usersList: [],
       staffList: [],
+      locations: [],
+      selectedLocation: localStorage.getItem('hsv_active_loc') || 'Todos',
+      historyTargetUser: null,
       settings: {
         hosteriaName: 'Hostería Sol del Valle',
         ticketFormat: localStorage.getItem('hsv_ticket_fmt') || '80mm',
@@ -1603,6 +1712,24 @@ void loop() {
       });
     }
 
+    function getActiveLocation() {
+      if (state.profile?.location && state.profile.location !== 'Todos') {
+        return state.profile.location;
+      }
+      return state.selectedLocation && state.selectedLocation !== 'Todos'
+        ? state.selectedLocation
+        : 'Principal';
+    }
+
+    window.changeActiveLocation = (loc) => {
+      state.selectedLocation = loc;
+      localStorage.setItem('hsv_active_loc', loc);
+      renderCashModule();
+      renderDashboard();
+      renderReports();
+      showToast(`Puesto activo: ${loc === 'Todos' ? 'Todos los puestos (Principal)' : loc}`);
+    };
+
     async function logAudit(module, action) {
       if (!state.profile) return;
       try {
@@ -1610,9 +1737,11 @@ void loop() {
           timestamp: Date.now(),
           dateStr: todayStr(),
           timeStr: nowTimeStr(),
+          location: getActiveLocation(),
           module,
           action,
-          alias: state.profile.alias
+          alias: state.profile.alias,
+          username: state.profile.username || state.profile.email || ''
         });
       } catch (e) {
         console.error('Error bitácora:', e);
@@ -1657,7 +1786,8 @@ void loop() {
                 type: 'staff',
                 username: sData.username,
                 alias: sData.alias,
-                role: sData.role
+                role: sData.role,
+                location: sData.location || 'Todos'
               };
               bootAppShell();
               return;
@@ -1765,7 +1895,8 @@ void loop() {
           type: 'staff',
           username: staff.username,
           alias: staff.alias,
-          role: staff.role
+          role: staff.role,
+          location: staff.location || 'Todos'
         };
 
         document.getElementById('staff-login-pass').value = '';
@@ -1833,6 +1964,7 @@ void loop() {
         el.classList.toggle('hidden', role !== 'Administrador');
       });
 
+      renderLocationsUI();
       updateTicketFormatLabels();
       document.getElementById('rep-date-from').value = todayStr();
       document.getElementById('rep-date-to').value = todayStr();
@@ -1909,9 +2041,17 @@ void loop() {
         renderDashboard();
       });
 
+      onSnapshot(collection(db, 'locations'), (snap) => {
+        state.locations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderLocationsUI();
+        renderCashModule();
+        renderReports();
+      });
+
       onSnapshot(collection(db, 'staffUsers'), (snap) => {
         state.staffList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderUsersTable();
+        renderLocationsUI();
       });
 
       onSnapshot(query(collection(db, 'auditLogs'), orderBy('timestamp', 'desc'), limit(50)), (snap) => {
@@ -2377,7 +2517,9 @@ void loop() {
         method: payMethod,
         date: todayStr(),
         note: 'Anticipo / Abono inicial',
-        by: state.profile.alias
+        by: state.profile.alias,
+        byUsername: state.profile.username || '',
+        location: getActiveLocation()
       }] : [];
 
       const stayData = {
@@ -2516,7 +2658,7 @@ void loop() {
       if (!amt || amt <= 0) return showToast('Ingresa un monto válido', 'warn');
       const method = document.getElementById('add-pay-method').value;
       const s = state.reservations.find(x => x.id === stayId);
-      const payments = [...(s.payments || []), { amount: amt, method, date: todayStr(), note: 'Abono cuenta', by: state.profile.alias }];
+      const payments = [...(s.payments || []), { amount: amt, method, date: todayStr(), note: 'Abono cuenta', by: state.profile.alias, byUsername: state.profile.username || '', location: getActiveLocation() }];
       await updateDoc(doc(db, 'reservations', stayId), { payments });
       await logAudit('Cabañas', `Abono $${fmtMoney(amt)} (${method}) en ${s.cabinName}`);
       showToast('Abono registrado');
@@ -2528,7 +2670,7 @@ void loop() {
       const t = calcStayTotals(s);
       let payments = [...(s.payments || [])];
       if (t.balance > 0) {
-        payments.push({ amount: t.balance, method: 'Efectivo', date: todayStr(), note: 'Liquidación Check-out', by: state.profile.alias });
+        payments.push({ amount: t.balance, method: 'Efectivo', date: todayStr(), note: 'Liquidación Check-out', by: state.profile.alias, byUsername: state.profile.username || '', location: getActiveLocation() });
       }
       await updateDoc(doc(db, 'reservations', stayId), { status: 'finalizada', payments, closedAt: Date.now() });
       await updateDoc(doc(db, 'cabins', s.cabinId), { status: 'limpieza', currentStayId: null });
@@ -2881,8 +3023,10 @@ void loop() {
         timeStr: nowTimeStr(),
         adults, children, seniors, courtesies,
         totalPeople, totalAmount, method, ticketNumber,
+        location: getActiveLocation(),
         createdAt: Date.now(),
-        createdBy: state.profile.alias
+        createdBy: state.profile.alias,
+        byUsername: state.profile.username || ''
       };
 
       await addDoc(collection(db, 'poolEntries'), entry);
@@ -3280,8 +3424,10 @@ void loop() {
         status: 'pendiente',
         paid: targetType !== 'cabana',
         paymentMethod: targetType !== 'cabana' ? payMethod : 'Cargo a Cabaña',
+        location: getActiveLocation(),
         createdAt: Date.now(),
-        createdBy: state.profile.alias
+        createdBy: state.profile.alias,
+        byUsername: state.profile.username || ''
       };
 
       await addDoc(collection(db, 'orders'), orderData);
@@ -3403,37 +3549,56 @@ void loop() {
     function renderCashModule() {
       const card = document.getElementById('cash-shift-card');
       if (!card) return;
-      const openShift = state.cashShifts.find(s => s.status === 'abierta');
+      const curLoc = getActiveLocation();
+      const openShift = state.cashShifts.find(s => s.status === 'abierta' && (s.location || 'Principal') === curLoc);
+      const otherOpenShifts = state.cashShifts.filter(s => s.status === 'abierta' && (s.location || 'Principal') !== curLoc);
+
+      const otherHtml = otherOpenShifts.length ? `
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2 items-center text-[11px] text-slate-600">
+          <span class="font-bold">Otras cajas abiertas en este momento:</span>
+          ${otherOpenShifts.map(os => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">📍 ${os.location || 'Principal'} (${os.openedBy})</span>`).join('')}
+        </div>
+      ` : '';
 
       if (!openShift) {
         card.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Caja Cerrada</span>
-              <h3 class="font-bold text-base text-slate-900 mt-1">Abrir Turno de Caja</h3>
-              <p class="text-xs text-slate-500">Registra la base inicial en efectivo para iniciar el control del turno.</p>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Caja Cerrada</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">📍 Puesto: ${curLoc}</span>
+                </div>
+                <h3 class="font-bold text-base text-slate-900 mt-1">Abrir Turno de Caja (${curLoc})</h3>
+                <p class="text-xs text-slate-500">Registra la base inicial en efectivo para iniciar el control de este puesto.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="cash-initial-base" placeholder="Base inicial $" step="0.01" value="50.00" class="w-32 text-xs font-bold border border-slate-300 rounded-xl px-3 py-2.5" />
+                <button onclick="openCashShift()" class="px-5 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold">Abrir Caja</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <input type="number" id="cash-initial-base" placeholder="Base inicial $" step="0.01" value="50.00" class="w-32 text-xs font-bold border border-slate-300 rounded-xl px-3 py-2.5" />
-              <button onclick="openCashShift()" class="px-5 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold">Abrir Caja</button>
-            </div>
+            ${otherHtml}
           </div>
         `;
       } else {
-        const totals = computePeriodTotals(todayStr(), todayStr());
+        const totals = computePeriodTotals(todayStr(), todayStr(), curLoc, 'Todos');
         const expectedCash = Number(openShift.initialCash || 0) + totals.byMethod.Efectivo;
         card.innerHTML = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">🟢 Caja Abierta (Por: ${openShift.openedBy})</span>
-                <p class="text-xs text-slate-500 mt-1">Base inicial: <strong>$${fmtMoney(openShift.initialCash)}</strong> | Efectivo esperado en gaveta: <strong class="text-forest-800">$${fmtMoney(expectedCash)}</strong></p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">🟢 Caja Abierta (Por: ${openShift.openedBy})</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">📍 Puesto: ${curLoc}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Base inicial: <strong>$${fmtMoney(openShift.initialCash)}</strong> | Efectivo esperado en gaveta (${curLoc}): <strong class="text-forest-800">$${fmtMoney(expectedCash)}</strong></p>
               </div>
               <div class="flex items-center gap-2">
                 <input type="number" id="cash-declared-close" placeholder="Efectivo contado $" step="0.01" class="w-36 text-xs font-bold border border-slate-300 rounded-xl px-3 py-2" />
                 <button onclick="closeCashShift('${openShift.id}', ${expectedCash})" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Cerrar Turno y Arqueo</button>
               </div>
             </div>
+            ${otherHtml}
           </div>
         `;
       }
@@ -3441,40 +3606,48 @@ void loop() {
 
     window.openCashShift = async () => {
       const initialCash = Number(document.getElementById('cash-initial-base').value) || 0;
+      const loc = getActiveLocation();
       await addDoc(collection(db, 'cashShifts'), {
         status: 'abierta',
+        location: loc,
         openedAt: Date.now(),
         dateStr: todayStr(),
         openedBy: state.profile.alias,
+        openedByUsername: state.profile.username || '',
         initialCash
       });
-      await logAudit('Caja', `Abrió turno de caja con base $${fmtMoney(initialCash)}`);
-      showToast('Turno de caja abierto');
+      await logAudit('Caja', `Abrió turno de caja en [${loc}] con base $${fmtMoney(initialCash)}`);
+      showToast(`Turno de caja abierto (${loc})`);
     };
 
     window.closeCashShift = async (shiftId, expectedCash) => {
       const declared = Number(document.getElementById('cash-declared-close').value);
       if (isNaN(declared)) return showToast('Ingresa el efectivo contado para el arqueo', 'warn');
       const diff = declared - expectedCash;
+      const loc = getActiveLocation();
       await updateDoc(doc(db, 'cashShifts', shiftId), {
         status: 'cerrada',
         closedAt: Date.now(),
         closedBy: state.profile.alias,
+        closedByUsername: state.profile.username || '',
         expectedCash,
         declaredCash: declared,
         diff
       });
-      await logAudit('Caja', `Cerró caja. Esperado: $${fmtMoney(expectedCash)}, Declarado: $${fmtMoney(declared)}, Dif: $${fmtMoney(diff)}`);
-      showToast(`Caja cerrada. Diferencia: $${fmtMoney(diff)}`);
+      await logAudit('Caja', `Cerró caja [${loc}]. Esperado: $${fmtMoney(expectedCash)}, Declarado: $${fmtMoney(declared)}, Dif: $${fmtMoney(diff)}`);
+      showToast(`Caja cerrada (${loc}). Diferencia: $${fmtMoney(diff)}`);
     };
 
-    function computePeriodTotals(fromDate, toDate) {
+    function computePeriodTotals(fromDate, toDate, filterLoc = 'Todos', filterWorker = 'Todos') {
       const byArea = { Cabanas: 0, Piscina: 0, Bar: 0 };
       const byMethod = { Efectivo: 0, Transferencia: 0, Tarjeta: 0 };
 
+      const matchLoc = (itemLoc) => filterLoc === 'Todos' || (itemLoc || 'Principal') === filterLoc;
+      const matchWorker = (alias, uname) => filterWorker === 'Todos' || alias === filterWorker || uname === filterWorker;
+
       state.reservations.forEach(r => {
         (r.payments || []).forEach(p => {
-          if (p.date >= fromDate && p.date <= toDate) {
+          if (p.date >= fromDate && p.date <= toDate && matchLoc(p.location) && matchWorker(p.by, p.byUsername)) {
             const amt = Number(p.amount || 0);
             byArea.Cabanas += amt;
             if (byMethod[p.method] !== undefined) byMethod[p.method] += amt;
@@ -3483,7 +3656,7 @@ void loop() {
       });
 
       state.poolEntries.forEach(e => {
-        if (e.dateStr >= fromDate && e.dateStr <= toDate) {
+        if (e.dateStr >= fromDate && e.dateStr <= toDate && matchLoc(e.location) && matchWorker(e.createdBy, e.byUsername)) {
           const amt = Number(e.totalAmount || 0);
           byArea.Piscina += amt;
           if (byMethod[e.method] !== undefined) byMethod[e.method] += amt;
@@ -3491,7 +3664,7 @@ void loop() {
       });
 
       state.orders.forEach(o => {
-        if (o.paid && o.dateStr >= fromDate && o.dateStr <= toDate) {
+        if (o.paid && o.dateStr >= fromDate && o.dateStr <= toDate && matchLoc(o.location) && matchWorker(o.createdBy, o.byUsername)) {
           const amt = Number(o.total || 0);
           byArea.Bar += amt;
           if (byMethod[o.paymentMethod] !== undefined) byMethod[o.paymentMethod] += amt;
@@ -3507,7 +3680,9 @@ void loop() {
       if (!box) return;
       const from = document.getElementById('rep-date-from').value || todayStr();
       const to = document.getElementById('rep-date-to').value || todayStr();
-      const t = computePeriodTotals(from, to);
+      const fLoc = document.getElementById('rep-filter-location')?.value || 'Todos';
+      const fWorker = document.getElementById('rep-filter-worker')?.value || 'Todos';
+      const t = computePeriodTotals(from, to, fLoc, fWorker);
 
       box.innerHTML = `
         <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200"><span class="text-[11px] text-slate-500 block">Cabañas</span><strong class="text-lg text-slate-900">$${fmtMoney(t.byArea.Cabanas)}</strong></div>
@@ -3523,17 +3698,22 @@ void loop() {
     window.exportReportCsv = () => {
       const from = document.getElementById('rep-date-from').value || todayStr();
       const to = document.getElementById('rep-date-to').value || todayStr();
-      const rows = [['Fecha', 'Area', 'Detalle', 'Metodo', 'Monto']];
+      const fLoc = document.getElementById('rep-filter-location')?.value || 'Todos';
+      const fWorker = document.getElementById('rep-filter-worker')?.value || 'Todos';
+      const matchLoc = (itemLoc) => fLoc === 'Todos' || (itemLoc || 'Principal') === fLoc;
+      const matchWorker = (alias, uname) => fWorker === 'Todos' || alias === fWorker || uname === fWorker;
 
-      state.poolEntries.filter(e => e.dateStr >= from && e.dateStr <= to).forEach(e => {
-        rows.push([e.dateStr, 'Piscina', `Ticket ${e.ticketNumber} (${e.totalPeople} pers)`, e.method, fmtMoney(e.totalAmount)]);
+      const rows = [['Fecha', 'Puesto', 'Area', 'Detalle', 'Trabajador', 'Metodo', 'Monto']];
+
+      state.poolEntries.filter(e => e.dateStr >= from && e.dateStr <= to && matchLoc(e.location) && matchWorker(e.createdBy, e.byUsername)).forEach(e => {
+        rows.push([e.dateStr, e.location || 'Principal', 'Piscina', `Ticket ${e.ticketNumber} (${e.totalPeople} pers)`, e.createdBy || '', e.method, fmtMoney(e.totalAmount)]);
       });
-      state.orders.filter(o => o.paid && o.dateStr >= from && o.dateStr <= to).forEach(o => {
-        rows.push([o.dateStr, 'Bar/Restaurante', o.targetLabel, o.paymentMethod, fmtMoney(o.total)]);
+      state.orders.filter(o => o.paid && o.dateStr >= from && o.dateStr <= to && matchLoc(o.location) && matchWorker(o.createdBy, o.byUsername)).forEach(o => {
+        rows.push([o.dateStr, o.location || 'Principal', 'Bar/Restaurante', o.targetLabel, o.createdBy || '', o.paymentMethod, fmtMoney(o.total)]);
       });
       state.reservations.forEach(r => {
-        (r.payments || []).filter(p => p.date >= from && p.date <= to).forEach(p => {
-          rows.push([p.date, 'Cabañas', `${r.cabinName} - ${r.clientName}`, p.method, fmtMoney(p.amount)]);
+        (r.payments || []).filter(p => p.date >= from && p.date <= to && matchLoc(p.location) && matchWorker(p.by, p.byUsername)).forEach(p => {
+          rows.push([p.date, p.location || 'Principal', 'Cabañas', `${r.cabinName} - ${r.clientName}`, p.by || '', p.method, fmtMoney(p.amount)]);
         });
       });
 
@@ -3585,7 +3765,7 @@ void loop() {
     function openTicketModal(lines, phone = '') {
       const header = (state.settings.ticketHeader || 'HOSTERÍA SOL DEL VALLE').replace(/\\n/g, '\n');
       const footer = state.settings.ticketFooter || '¡Gracias por su visita!';
-      const fullText = `${header}\n--------------------------------\n${lines.join('\n')}\n--------------------------------\nAtendido por: ${state.profile.alias}\n${footer}`;
+      const fullText = `${header}\n--------------------------------\n${lines.join('\n')}\n--------------------------------\nPuesto: ${getActiveLocation()} | Atendido por: ${state.profile.alias}\n${footer}`;
       state.currentTicketText = fullText;
       state.currentTicketPhone = phone;
 
@@ -3659,14 +3839,98 @@ void loop() {
     };
 
     // =========================================================================
-    // TRABAJADORES (USUARIO + CONTRASEÑA) Y BITÁCORA
+    // PUESTOS / LOCALES, TRABAJADORES (USUARIO + CONTRASEÑA) E HISTORIAL
     // =========================================================================
+    window.createLocationPlace = async () => {
+      const inp = document.getElementById('new-location-name');
+      const name = inp.value.trim();
+      if (!name) return showToast('Escribe el nombre del puesto o local', 'warn');
+      const exists = state.locations.some(l => (l.name || '').toLowerCase() === name.toLowerCase());
+      if (exists) return showToast('Ya existe un puesto con ese nombre', 'warn');
+      await addDoc(collection(db, 'locations'), { name, createdAt: Date.now() });
+      await logAudit('Puestos', `Creó puesto de trabajo: ${name}`);
+      inp.value = '';
+      showToast(`Puesto "${name}" creado`);
+    };
+
+    window.deleteLocationPlace = async (locId, locName) => {
+      if (!confirm(`¿Eliminar el puesto "${locName}"?`)) return;
+      await deleteDoc(doc(db, 'locations', locId));
+      await logAudit('Puestos', `Eliminó puesto: ${locName}`);
+      showToast('Puesto eliminado');
+    };
+
+    function renderLocationsUI() {
+      const locNames = state.locations.map(l => l.name);
+      if (!locNames.includes('Principal')) locNames.unshift('Principal');
+
+      // 1. Badges en módulo de configuración
+      const badgesBox = document.getElementById('locations-badges-list');
+      if (badgesBox) {
+        badgesBox.innerHTML = state.locations.length
+          ? state.locations.map(l => `
+              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sand-100 border border-sand-300 text-xs font-bold text-slate-800">
+                📍 ${l.name}
+                <button onclick="deleteLocationPlace('${l.id}', '${l.name}')" class="text-rose-600 hover:text-rose-800 font-extrabold">✕</button>
+              </span>
+            `).join('')
+          : `<span class="text-xs text-slate-400">Aún no has creado puestos personalizados (se usa "Principal" por defecto).</span>`;
+      }
+
+      // 2. Selectores de puesto al crear/editar trabajador
+      const optionsHtml = `<option value="Todos">Todos los puestos (Rotativo / Admin)</option>` +
+        locNames.map(n => `<option value="${n}">${n}</option>`).join('');
+      const newStaffLoc = document.getElementById('new-staff-location');
+      if (newStaffLoc) newStaffLoc.innerHTML = optionsHtml;
+      const editStaffLoc = document.getElementById('edit-staff-location');
+      if (editStaffLoc) {
+        const prev = editStaffLoc.value;
+        editStaffLoc.innerHTML = optionsHtml;
+        if (prev) editStaffLoc.value = prev;
+      }
+
+      // 3. Sidebar: fijo si el trabajador tiene puesto asignado, selector si es Admin / Todos
+      const fixedBadge = document.getElementById('fixed-location-badge');
+      const activeSel = document.getElementById('active-location-select');
+      if (fixedBadge && activeSel && state.profile) {
+        if (state.profile.location && state.profile.location !== 'Todos') {
+          fixedBadge.textContent = state.profile.location;
+          fixedBadge.classList.remove('hidden');
+          activeSel.classList.add('hidden');
+        } else {
+          fixedBadge.classList.add('hidden');
+          activeSel.classList.remove('hidden');
+          activeSel.innerHTML = `<option value="Todos">Todos (Principal)</option>` +
+            locNames.map(n => `<option value="${n}">${n}</option>`).join('');
+          activeSel.value = state.selectedLocation || 'Todos';
+        }
+      }
+
+      // 4. Filtros en Caja Diaria y Reportes
+      const repLocSel = document.getElementById('rep-filter-location');
+      if (repLocSel) {
+        const cur = repLocSel.value || 'Todos';
+        repLocSel.innerHTML = `<option value="Todos">Todos los puestos</option>` +
+          locNames.map(n => `<option value="${n}">${n}</option>`).join('');
+        repLocSel.value = cur;
+      }
+
+      const repWorkerSel = document.getElementById('rep-filter-worker');
+      if (repWorkerSel) {
+        const curW = repWorkerSel.value || 'Todos';
+        const workerOpts = state.staffList.map(s => `<option value="${s.alias}">${s.alias} (${s.username})</option>`).join('');
+        repWorkerSel.innerHTML = `<option value="Todos">Todos los trabajadores</option>` + workerOpts;
+        repWorkerSel.value = curW;
+      }
+    }
+
     window.createStaffAccount = async () => {
       const rawUser = document.getElementById('new-staff-username').value.trim().toLowerCase();
       const username = rawUser.replace(/[^a-z0-9._-]/g, '');
       const password = document.getElementById('new-staff-password').value;
       const alias = document.getElementById('new-staff-alias').value.trim();
       const role = document.getElementById('new-staff-role').value;
+      const location = document.getElementById('new-staff-location').value || 'Todos';
 
       if (!username || username.length < 3) return showToast('El usuario debe tener al menos 3 caracteres (letras/números)', 'warn');
       if (!password || password.length < 4) return showToast('La contraseña debe tener al menos 4 caracteres', 'warn');
@@ -3681,15 +3945,41 @@ void loop() {
         passwordHash,
         alias,
         role,
+        location,
         active: true,
         createdAt: Date.now()
       });
 
-      await logAudit('Usuarios', `Creó trabajador ${alias} (usuario: ${username}, rol: ${role})`);
+      await logAudit('Usuarios', `Creó trabajador ${alias} (usuario: ${username}, rol: ${role}, puesto: ${location})`);
       document.getElementById('new-staff-username').value = '';
       document.getElementById('new-staff-password').value = '';
       document.getElementById('new-staff-alias').value = '';
       showToast(`Trabajador "${username}" creado con éxito`);
+    };
+
+    window.openEditStaffModal = (username) => {
+      const u = state.staffList.find(x => x.username === username);
+      if (!u) return;
+      renderLocationsUI();
+      document.getElementById('edit-staff-username').value = u.username;
+      document.getElementById('edit-staff-label').textContent = u.username;
+      document.getElementById('edit-staff-alias').value = u.alias || '';
+      document.getElementById('edit-staff-role').value = u.role || 'Recepción';
+      document.getElementById('edit-staff-location').value = u.location || 'Todos';
+      document.getElementById('modal-staff-edit').classList.remove('hidden');
+    };
+
+    window.saveStaffAssignment = async () => {
+      const username = document.getElementById('edit-staff-username').value;
+      const alias = document.getElementById('edit-staff-alias').value.trim();
+      const role = document.getElementById('edit-staff-role').value;
+      const location = document.getElementById('edit-staff-location').value || 'Todos';
+      if (!alias) return showToast('El alias no puede estar vacío', 'warn');
+
+      await updateDoc(doc(db, 'staffUsers', username), { alias, role, location });
+      await logAudit('Usuarios', `Actualizó trabajador ${username}: rol ${role}, puesto ${location}`);
+      showToast('Datos del trabajador actualizados');
+      closeModal('modal-staff-edit');
     };
 
     window.toggleStaffActive = async (username, current) => {
@@ -3723,6 +4013,115 @@ void loop() {
       showToast('Trabajador eliminado');
     };
 
+    // Modal de Historial Individual por Trabajador
+    window.openStaffHistoryModal = (username) => {
+      const u = state.staffList.find(x => x.username === username);
+      if (!u) return;
+      state.historyTargetUser = u;
+      document.getElementById('history-staff-title').textContent = `Historial de ${u.alias}`;
+      document.getElementById('history-staff-subtitle').textContent = `Usuario: ${u.username} | Rol: ${u.role} | Puesto: ${u.location || 'Todos'}`;
+      document.getElementById('hist-date-from').value = '';
+      document.getElementById('hist-date-to').value = '';
+      refreshCurrentStaffHistory();
+      document.getElementById('modal-staff-history').classList.remove('hidden');
+    };
+
+    window.setHistoryAllDates = () => {
+      document.getElementById('hist-date-from').value = '';
+      document.getElementById('hist-date-to').value = '';
+      refreshCurrentStaffHistory();
+    };
+
+    window.refreshCurrentStaffHistory = () => {
+      const u = state.historyTargetUser;
+      if (!u) return;
+      const from = document.getElementById('hist-date-from').value;
+      const to = document.getElementById('hist-date-to').value;
+      const inRange = (d) => (!from || d >= from) && (!to || d <= to);
+      const isWorker = (alias, uname) => alias === u.alias || uname === u.username;
+
+      // Turnos de caja abiertos o cerrados por este trabajador
+      const shifts = state.cashShifts.filter(s =>
+        inRange(s.dateStr || '') &&
+        (isWorker(s.openedBy, s.openedByUsername) || isWorker(s.closedBy, s.closedByUsername))
+      );
+
+      // Cobros en piscina
+      const pools = state.poolEntries.filter(e => inRange(e.dateStr || '') && isWorker(e.createdBy, e.byUsername));
+      const poolTotal = pools.reduce((acc, e) => acc + Number(e.totalAmount || 0), 0);
+
+      // Ventas POS
+      const posOrders = state.orders.filter(o => inRange(o.dateStr || '') && isWorker(o.createdBy, o.byUsername));
+      const posPaidTotal = posOrders.filter(o => o.paid).reduce((acc, o) => acc + Number(o.total || 0), 0);
+
+      // Abonos / Cobros en Cabañas
+      const cabinPays = [];
+      state.reservations.forEach(r => {
+        (r.payments || []).forEach(p => {
+          if (inRange(p.date || '') && isWorker(p.by, p.byUsername)) {
+            cabinPays.push({ ...p, cabinName: r.cabinName, clientName: r.clientName });
+          }
+        });
+      });
+      const cabinTotal = cabinPays.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+
+      // Movimientos en bitácora
+      const logs = state.auditLogs.filter(l => inRange(l.dateStr || '') && isWorker(l.alias, l.username));
+
+      const grandCollected = poolTotal + posPaidTotal + cabinTotal;
+
+      document.getElementById('history-staff-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-forest-900 text-white">
+            <span class="text-[10px] text-forest-200 block">Total Recaudado</span>
+            <strong class="text-base text-amber-400">$${fmtMoney(grandCollected)}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-sand-50 border border-sand-200">
+            <span class="text-[10px] text-slate-500 block">Cabañas (${cabinPays.length})</span>
+            <strong class="text-sm text-slate-900">$${fmtMoney(cabinTotal)}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-sand-50 border border-sand-200">
+            <span class="text-[10px] text-slate-500 block">Piscina (${pools.length})</span>
+            <strong class="text-sm text-slate-900">$${fmtMoney(poolTotal)}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-sand-50 border border-sand-200">
+            <span class="text-[10px] text-slate-500 block">Bar / POS (${posOrders.length})</span>
+            <strong class="text-sm text-slate-900">$${fmtMoney(posPaidTotal)}</strong>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2">
+          <h4 class="font-bold text-slate-900">Turnos de Caja (${shifts.length})</h4>
+          ${shifts.length ? shifts.map(s => `
+            <div class="p-2.5 rounded-xl bg-sand-50 border border-sand-200 flex flex-wrap justify-between gap-2">
+              <div>
+                <span class="font-bold text-slate-900">${s.dateStr} — 📍 ${s.location || 'Principal'}</span>
+                <p class="text-[11px] text-slate-600">Base: $${fmtMoney(s.initialCash)} | ${s.status === 'cerrada' ? `Esperado: $${fmtMoney(s.expectedCash)} | Declarado: $${fmtMoney(s.declaredCash)} | Dif: $${fmtMoney(s.diff)}` : 'Turno aún abierto'}</p>
+              </div>
+              <span class="px-2 py-0.5 h-fit rounded-full text-[10px] font-bold ${s.status === 'abierta' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${s.status}</span>
+            </div>
+          `).join('') : '<p class="text-slate-400 italic">Sin turnos de caja registrados en este rango.</p>'}
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2">
+          <h4 class="font-bold text-slate-900">Detalle de Cobros y Ventas</h4>
+          <div class="divide-y divide-slate-100">
+            ${cabinPays.map(p => `<div class="py-1.5 flex justify-between"><span>🏡 ${p.date} [${p.location || 'Principal'}] ${p.cabinName} (${p.clientName}) — ${p.method}</span><strong class="text-emerald-700">$${fmtMoney(p.amount)}</strong></div>`).join('')}
+            ${pools.map(e => `<div class="py-1.5 flex justify-between"><span>🏊 ${e.dateStr} ${e.timeStr || ''} [${e.location || 'Principal'}] Ticket ${e.ticketNumber} (${e.totalPeople} pers.) — ${e.method}</span><strong class="text-emerald-700">$${fmtMoney(e.totalAmount)}</strong></div>`).join('')}
+            ${posOrders.map(o => `<div class="py-1.5 flex justify-between"><span>🍽️ ${o.dateStr} ${o.timeStr || ''} [${o.location || 'Principal'}] ${o.targetLabel} — ${o.paymentMethod}</span><strong class="${o.paid ? 'text-emerald-700' : 'text-amber-700'}">$${fmtMoney(o.total)}</strong></div>`).join('')}
+            ${(!cabinPays.length && !pools.length && !posOrders.length) ? '<p class="py-2 text-slate-400 italic">Sin cobros ni ventas registradas en este rango.</p>' : ''}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2">
+          <h4 class="font-bold text-slate-900">Acciones en Bitácora (${logs.length})</h4>
+          <div class="divide-y divide-slate-100">
+            ${logs.length ? logs.map(l => `<div class="py-1.5 flex justify-between gap-2"><span>[${l.location || 'Principal'}] <strong>${l.module}:</strong> ${l.action}</span><span class="text-slate-400 shrink-0">${l.dateStr} ${l.timeStr}</span></div>`).join('') : '<p class="text-slate-400 italic">Sin movimientos en bitácora.</p>'}
+          </div>
+        </div>
+      `;
+    };
+
     function renderUsersTable() {
       const tbody = document.getElementById('users-table');
       if (!tbody) return;
@@ -3731,14 +4130,17 @@ void loop() {
           <td class="p-2.5 font-mono font-bold text-slate-900">${u.username}</td>
           <td class="p-2.5 font-bold">${u.alias}</td>
           <td class="p-2.5">${u.role}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold">📍 ${u.location || 'Todos'}</span></td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.active ? 'Activo' : 'Bloqueado'}</span></td>
           <td class="p-2.5 text-right space-x-1">
+            <button onclick="openStaffHistoryModal('${u.username}')" class="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold">Historial</button>
+            <button onclick="openEditStaffModal('${u.username}')" class="px-2.5 py-1 rounded bg-forest-100 hover:bg-forest-200 text-forest-900 font-semibold">Puesto/Rol</button>
             <button onclick="openResetStaffPassModal('${u.username}', '${u.alias}')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Clave</button>
             <button onclick="toggleStaffActive('${u.username}', ${u.active})" class="px-2.5 py-1 rounded bg-sand-200 font-semibold">${u.active ? 'Bloquear' : 'Activar'}</button>
             <button onclick="deleteStaffAccount('${u.username}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-700 font-semibold">Eliminar</button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-400">Aún no has creado cuentas de trabajadores. Créalas arriba con usuario y contraseña.</td></tr>`;
+      `).join('') : `<tr><td colspan="6" class="p-4 text-center text-slate-400">Aún no has creado cuentas de trabajadores. Créalas arriba con usuario y contraseña.</td></tr>`;
     }
 
     function renderAuditTable() {
@@ -3748,6 +4150,7 @@ void loop() {
         <tr>
           <td class="p-2.5">${l.dateStr}</td>
           <td class="p-2.5">${l.timeStr}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-sand-100 font-semibold text-slate-700">${l.location || 'Principal'}</span></td>
           <td class="p-2.5 font-semibold">${l.module}</td>
           <td class="p-2.5">${l.action}</td>
           <td class="p-2.5 font-bold text-forest-800">${l.alias}</td>
@@ -3774,10 +4177,11 @@ void loop() {
       const pendOrders = state.orders.filter(o => o.status === 'pendiente').length;
       document.getElementById('kpi-orders-pending').textContent = pendOrders;
 
-      const todayTotals = computePeriodTotals(today, today);
+      const curLoc = getActiveLocation();
+      const todayTotals = computePeriodTotals(today, today, state.profile?.location && state.profile.location !== 'Todos' ? curLoc : (state.selectedLocation || 'Todos'), 'Todos');
       document.getElementById('kpi-today-income').textContent = `$${fmtMoney(todayTotals.total)}`;
-      const openShift = state.cashShifts.find(s => s.status === 'abierta');
-      document.getElementById('kpi-cash-status').textContent = openShift ? `Caja abierta (${openShift.openedBy})` : 'Caja cerrada';
+      const openShift = state.cashShifts.find(s => s.status === 'abierta' && (s.location || 'Principal') === curLoc);
+      document.getElementById('kpi-cash-status').textContent = openShift ? `Caja ${curLoc} abierta (${openShift.openedBy})` : `Caja ${curLoc} cerrada`;
 
       const mini = document.getElementById('dash-cabins-mini');
       mini.innerHTML = state.cabins.map(c => {
