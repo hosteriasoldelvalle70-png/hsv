@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sol del Valle" />
@@ -1434,6 +1435,9 @@ void loop() {
       limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // Renderizar íconos iniciales de pantalla de carga
+    if (window.lucide) window.lucide.createIcons();
+
     // =========================================================================
     // 1. CONFIGURACIÓN DE FIREBASE (HOSTERÍA SOL DEL VALLE)
     // =========================================================================
@@ -2577,8 +2581,7 @@ void loop() {
         const { value, done } = await reader.read();
         if (done) break;
         buffer += value;
-        const lines = buffer.split('
-');
+        const lines = buffer.split('\n');
         buffer = lines.pop();
         for (const line of lines) {
           if (line.trim() === 'STEP') {
@@ -2592,8 +2595,7 @@ void loop() {
       state.esp32AllowedTotal += count;
       updateEsp32ProgressBar();
       if (state.esp32Writer) {
-        await state.esp32Writer.write(`ALLOW:${count}
-`);
+        await state.esp32Writer.write(`ALLOW:${count}\n`);
       }
     }
 
@@ -2690,7 +2692,9 @@ void loop() {
       document.getElementById('pool-live-income').textContent = `$${fmtMoney(inc)}`;
 
       const tbody = document.getElementById('pool-today-table');
-      tbody.innerHTML = todayList.map(e => `
+      tbody.innerHTML = todayList.map(e => {
+        const safeJson = JSON.stringify(e).replace(/'/g, '&#39;');
+        return `
         <tr>
           <td class="p-2.5 font-bold">${e.ticketNumber}</td>
           <td class="p-2.5">${e.timeStr || ''}</td>
@@ -2698,9 +2702,9 @@ void loop() {
           <td class="p-2.5 font-bold">${e.totalPeople}</td>
           <td class="p-2.5">${e.method}</td>
           <td class="p-2.5 font-bold text-emerald-700">$${fmtMoney(e.totalAmount)}</td>
-          <td class="p-2.5 text-right"><button onclick='showPoolTicket(${JSON.stringify(e)})' class="px-2.5 py-1 rounded bg-sand-200 font-semibold">Ticket</button></td>
+          <td class="p-2.5 text-right"><button onclick='showPoolTicket(${safeJson})' class="px-2.5 py-1 rounded bg-sand-200 font-semibold">Ticket</button></td>
         </tr>
-      `).join('');
+      `;}).join('');
     }
 
     window.openEsp32CodeModal = () => document.getElementById('modal-esp32-code').classList.remove('hidden');
@@ -3314,8 +3318,7 @@ void loop() {
         });
       });
 
-      const csv = rows.map(r => r.join(',')).join('
-');
+      const csv = rows.map(r => r.join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -3335,8 +3338,7 @@ void loop() {
 
     window.openTicketSettingsModal = () => {
       document.getElementById('cfg-ticket-format').value = state.settings.ticketFormat || '80mm';
-      document.getElementById('cfg-ticket-header').value = (state.settings.ticketHeader || '').replace(/\n/g, '
-');
+      document.getElementById('cfg-ticket-header').value = (state.settings.ticketHeader || '').replace(/\\n/g, '\n');
       document.getElementById('cfg-ticket-footer').value = state.settings.ticketFooter || '';
       document.getElementById('modal-ticket-settings').classList.remove('hidden');
     };
@@ -3362,16 +3364,9 @@ void loop() {
     };
 
     function openTicketModal(lines, phone = '') {
-      const header = (state.settings.ticketHeader || 'HOSTERÍA SOL DEL VALLE').replace(/\n/g, '
-');
+      const header = (state.settings.ticketHeader || 'HOSTERÍA SOL DEL VALLE').replace(/\\n/g, '\n');
       const footer = state.settings.ticketFooter || '¡Gracias por su visita!';
-      const fullText = `${header}
---------------------------------
-${lines.join('
-')}
---------------------------------
-Atendido por: ${state.profile.alias}
-${footer}`;
+      const fullText = `${header}\n--------------------------------\n${lines.join('\n')}\n--------------------------------\nAtendido por: ${state.profile.alias}\n${footer}`;
       state.currentTicketText = fullText;
       state.currentTicketPhone = phone;
 
