@@ -48,13 +48,11 @@
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #fdfcf9; color: #1e293b; }
     h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
-    /* Scrollbars limpios */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Estilos dinámicos de impresión */
     @media print {
       body * { visibility: hidden !important; }
       #print-area, #print-area * { visibility: visible !important; }
@@ -135,31 +133,60 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA DE LOGIN / LISTA BLANCA                                      -->
+  <!-- PANTALLA DE LOGIN (TRABAJADORES CON USUARIO/CLAVE + ADMIN CON GOOGLE) -->
   <!-- ===================================================================== -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-sand-200">
-      <div class="p-8 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-forest-900 text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-lg">
-          <i data-lucide="trees" class="w-9 h-9"></i>
+      <div class="p-7 sm:p-8">
+        <div class="text-center">
+          <div class="w-16 h-16 rounded-2xl bg-forest-900 text-amber-400 flex items-center justify-center mx-auto mb-3 shadow-lg">
+            <i data-lucide="trees" class="w-9 h-9"></i>
+          </div>
+          <h1 class="text-2xl font-bold text-slate-900">Hostería Sol del Valle</h1>
+          <p class="text-xs text-slate-500 mt-1">Sistema Integral de Gestión (Cabañas, Piscina y Bar)</p>
         </div>
-        <h1 class="text-2xl font-bold text-slate-900">Hostería Sol del Valle</h1>
-        <p class="text-sm text-slate-500 mt-1">Sistema Integral de Gestión (Cabañas, Piscina y Bar)</p>
 
-        <div id="login-box" class="mt-8 space-y-4">
-          <button onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3.5 px-5 rounded-xl border-2 border-slate-200 shadow-sm transition active:scale-[0.99]">
+        <div id="login-box" class="mt-6 space-y-5">
+          <!-- Acceso para trabajadores por Usuario y Contraseña -->
+          <form onsubmit="event.preventDefault(); loginWithStaffCredentials();" class="space-y-3 bg-sand-50 p-4 rounded-2xl border border-sand-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-4 h-4 text-forest-700"></i> Acceso Personal / Turno
+              </span>
+              <span class="text-[10px] font-semibold text-slate-500">Usuario y Clave</span>
+            </div>
+            <div>
+              <input type="text" id="staff-login-user" autocomplete="username" placeholder="Usuario (ej. recepcion1)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
+            </div>
+            <div>
+              <input type="password" id="staff-login-pass" autocomplete="current-password" placeholder="Contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
+            </div>
+            <button type="submit" id="btn-staff-login" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow transition active:scale-[0.99]">
+              Ingresar al Sistema
+            </button>
+          </form>
+
+          <!-- Separador -->
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="flex-shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase">Administración / Sincronización</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+          </div>
+
+          <!-- Acceso Administrador Principal con Google -->
+          <button type="button" onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3 px-5 rounded-xl border-2 border-slate-200 shadow-sm transition active:scale-[0.99] text-sm">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5" />
-            <span>Iniciar sesión con Google</span>
+            <span>Administrador Principal (Google)</span>
           </button>
-          <p class="text-xs text-slate-400">Acceso exclusivo para personal autorizado mediante lista blanca.</p>
-          <div class="pt-3 border-t border-slate-100">
+
+          <div class="pt-2 border-t border-slate-100 text-center">
             <a href="?vista=cabanas" class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-700 hover:text-forest-900">
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Ver catálogo público de cabañas
             </a>
           </div>
         </div>
 
-        <!-- Registro inicial de alias si es primer admin o usuario sin alias -->
+        <!-- Registro inicial de alias si es primer admin -->
         <div id="alias-setup-box" class="hidden mt-6 text-left space-y-4 bg-sand-100 p-5 rounded-2xl border border-sand-200">
           <div>
             <span id="setup-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">Configuración Inicial</span>
@@ -167,7 +194,7 @@
             <p class="text-xs text-slate-600 mt-0.5">Este nombre aparecerá en tickets y bitácora (nunca se mostrará tu correo).</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tu Nombre / Alias (ej. Carlos - Recepción)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tu Nombre / Alias (ej. Administración)</label>
             <input type="text" id="setup-alias-input" placeholder="Ej. Admin Principal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
           </div>
           <button onclick="saveInitialAlias()" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-semibold py-2.5 rounded-xl text-sm transition">
@@ -179,13 +206,13 @@
         <div id="denied-box" class="hidden mt-6 bg-red-50 border border-red-200 rounded-2xl p-5 text-left space-y-3">
           <div class="flex items-center gap-2 text-red-700 font-bold text-sm">
             <i data-lucide="shield-alert" class="w-5 h-5 shrink-0"></i>
-            <span>Correo no autorizado</span>
+            <span>Cuenta Google no autorizada</span>
           </div>
           <p class="text-xs text-red-600 leading-relaxed">
-            El correo <strong id="denied-email"></strong> no está en la lista blanca. Solicita al Administrador que te agregue en el módulo de Usuarios.
+            La cuenta <strong id="denied-email"></strong> no es el Administrador Principal. Si eres trabajador, inicia sesión arriba usando tu <strong>Usuario y Contraseña</strong>.
           </p>
           <button onclick="logoutUser()" class="w-full bg-white border border-red-300 text-red-700 font-semibold py-2 rounded-xl text-xs hover:bg-red-100 transition">
-            Cerrar sesión e intentar con otra cuenta
+            Volver al inicio de sesión
           </button>
         </div>
       </div>
@@ -258,7 +285,7 @@
           <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i><span>Caja Diaria y Reportes</span>
         </button>
         <button data-tab="users" onclick="switchTab('users')" class="nav-btn admin-only w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-forest-100 hover:bg-forest-900 transition">
-          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span>Usuarios y Bitácora</span>
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span>Trabajadores y Bitácora</span>
         </button>
       </nav>
 
@@ -407,7 +434,7 @@
             </div>
           </div>
 
-          <!-- Leyenda de estados (flex-wrap para cero desbordes) -->
+          <!-- Leyenda de estados -->
           <div class="flex flex-wrap items-center gap-2 bg-white p-3 rounded-2xl border border-sand-200 text-xs font-semibold">
             <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">🟢 Disponible: <strong id="count-avail">0</strong></span>
             <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800">🔴 Ocupada: <strong id="count-occ">0</strong></span>
@@ -814,27 +841,28 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- MÓDULO 9: USUARIOS (LISTA BLANCA) Y BITÁCORA                    -->
+        <!-- MÓDULO 9: TRABAJADORES (USUARIO/CLAVE) Y BITÁCORA               -->
         <!-- =============================================================== -->
         <section id="tab-users" class="tab-section hidden space-y-6">
           <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Usuarios Autorizados y Bitácora</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Lista blanca de correos Gmail con alias operativos y registro de auditoría</p>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Trabajadores y Bitácora</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Crea cuentas con usuario y contraseña para tu equipo (sin necesidad de correo electrónico)</p>
           </div>
 
-          <!-- Formulario agregar usuario -->
+          <!-- Formulario crear trabajador con Usuario y Contraseña -->
           <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm space-y-4">
-            <h3 class="font-bold text-slate-900 text-sm">Autorizar Nuevo Usuario</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input type="email" id="new-user-email" placeholder="correo@gmail.com" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
-              <input type="text" id="new-user-alias" placeholder="Alias (ej. Elena - Bar)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
-              <select id="new-user-role" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
+            <h3 class="font-bold text-slate-900 text-sm">Crear Nuevo Trabajador</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+              <input type="text" id="new-staff-username" placeholder="Usuario (ej. recepcion1)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+              <input type="text" id="new-staff-password" placeholder="Contraseña (mín. 4 car.)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+              <input type="text" id="new-staff-alias" placeholder="Nombre / Alias (ej. Elena)" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+              <select id="new-staff-role" class="text-xs border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
                 <option value="Recepción">Recepción</option>
                 <option value="Bar / Cocina">Bar / Cocina</option>
                 <option value="Administrador">Administrador</option>
               </select>
-              <button onclick="addWhitelistUser()" class="bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold rounded-xl py-2.5 px-4">
-                Autorizar Correo
+              <button onclick="createStaffAccount()" class="bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold rounded-xl py-2.5 px-4">
+                Crear Trabajador
               </button>
             </div>
 
@@ -842,8 +870,8 @@
               <table class="w-full text-left text-xs">
                 <thead class="bg-sand-100 text-slate-600 uppercase">
                   <tr>
-                    <th class="p-2.5">Correo Gmail</th>
-                    <th class="p-2.5">Alias Operativo</th>
+                    <th class="p-2.5">Usuario de Acceso</th>
+                    <th class="p-2.5">Nombre / Alias</th>
                     <th class="p-2.5">Rol</th>
                     <th class="p-2.5">Estado</th>
                     <th class="p-2.5 text-right">Acciones</th>
@@ -854,7 +882,7 @@
             </div>
           </div>
 
-          <!-- Bitácora de auditoría (solo muestra Alias, nunca correo) -->
+          <!-- Bitácora de auditoría -->
           <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm space-y-3">
             <h3 class="font-bold text-slate-900 text-sm">Bitácora de Auditoría (Últimos 50 movimientos)</h3>
             <div class="overflow-x-auto">
@@ -891,7 +919,7 @@
   <!-- MODALES DEL SISTEMA                                                   -->
   <!-- ===================================================================== -->
 
-  <!-- MODAL 1: CREAR / EDITAR CABAÑA (CON FOTOS Y TARIFAS SOLO DORMIDA/PAQUETE) -->
+  <!-- MODAL 1: CREAR / EDITAR CABAÑA -->
   <div id="modal-cabin-form" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1046,7 +1074,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CUENTA UNIFICADA Y CHECK-OUT DE CABAÑA -->
+  <!-- MODAL 3: CUENTA UNIFICADA, ANULACIÓN DE RESERVA Y CHECK-OUT DE CABAÑA -->
   <div id="modal-stay-detail" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1061,7 +1089,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: CREAR / EDITAR PRODUCTO O PLATO (CON SUBIDA DE FOTO PARA POS) -->
+  <!-- MODAL 4: CREAR / EDITAR PRODUCTO O PLATO -->
   <div id="modal-product" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1403,6 +1431,28 @@ void loop() {
     </div>
   </div>
 
+  <!-- MODAL 12: CAMBIAR CONTRASEÑA DE TRABAJADOR -->
+  <div id="modal-staff-pass" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-900">Nueva Contraseña de Trabajador</h3>
+        <button onclick="closeModal('modal-staff-pass')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="reset-staff-username" />
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-600">Usuario: <strong id="reset-staff-label"></strong></p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nueva Contraseña *</label>
+          <input type="text" id="reset-staff-newpass" placeholder="Mínimo 4 caracteres" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-staff-pass')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="saveStaffNewPassword()" class="px-5 py-2 rounded-xl bg-forest-800 text-white text-xs font-bold">Actualizar Clave</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICACIONES -->
   <div id="toast-container" class="fixed bottom-16 lg:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1415,6 +1465,7 @@ void loop() {
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInAnonymously,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1435,7 +1486,6 @@ void loop() {
       limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Renderizar íconos iniciales de pantalla de carga
     if (window.lucide) window.lucide.createIcons();
 
     // =========================================================================
@@ -1459,6 +1509,13 @@ void loop() {
       console.warn("Persistencia offline:", err.code);
     });
 
+    // Hash SHA-256 para contraseñas de trabajadores
+    async function hashPassword(plain) {
+      const data = new TextEncoder().encode("hsv_salt_2026_" + plain);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
     // Estado global reactivo
     const state = {
       user: null,
@@ -1473,6 +1530,7 @@ void loop() {
       cashShifts: [],
       auditLogs: [],
       usersList: [],
+      staffList: [],
       settings: {
         hosteriaName: 'Hostería Sol del Valle',
         ticketFormat: localStorage.getItem('hsv_ticket_fmt') || '80mm',
@@ -1482,7 +1540,6 @@ void loop() {
         poolChild: 3.00,
         poolSenior: 2.50
       },
-      // Estado temporal de UI
       cabinFormPhotos: [],
       cabinFormCover: 0,
       prodFormPhoto: '',
@@ -1492,16 +1549,15 @@ void loop() {
       calendarStartDate: new Date(),
       currentTicketText: '',
       currentTicketPhone: '',
-      // ESP32 USB Serial
       esp32Port: null,
       esp32Writer: null,
       esp32AllowedTotal: 0,
-      esp32PassedCount: 0
+      esp32PassedCount: 0,
+      listenersStarted: false
     };
 
     const isPublicMode = new URLSearchParams(window.location.search).get('vista') === 'cabanas';
 
-    // Utilidades generales
     const todayStr = () => new Date().toISOString().split('T')[0];
     const nowTimeStr = () => new Date().toTimeString().slice(0, 5);
     const fmtMoney = (n) => Number(n || 0).toFixed(2);
@@ -1520,7 +1576,6 @@ void loop() {
       setTimeout(() => { el.remove(); }, 3400);
     }
 
-    // Compresión automática de imágenes (para cabañas y productos)
     function compressImageFile(file, maxDim = 540, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1581,10 +1636,41 @@ void loop() {
       });
       lucide.createIcons();
     } else {
-      // Flujo autenticado normal
+      // =======================================================================
+      // FLUJO DE AUTENTICACIÓN: TRABAJADORES (USUARIO/CLAVE) + ADMIN (GOOGLE)
+      // =======================================================================
       onAuthStateChanged(auth, async (user) => {
         document.getElementById('loading-screen').classList.add('hidden');
-        if (!user) {
+
+        // 1. Verificar si hay sesión activa de trabajador guardada localmente
+        const savedStaffRaw = localStorage.getItem('hsv_staff_session');
+        if (savedStaffRaw && (!user || user.isAnonymous)) {
+          try {
+            const staffSess = JSON.parse(savedStaffRaw);
+            const staffSnap = await getDoc(doc(db, 'staffUsers', staffSess.username));
+            if (staffSnap.exists() && staffSnap.data().active && staffSnap.data().passwordHash === staffSess.passwordHash) {
+              if (!user) {
+                try { await signInAnonymously(auth); } catch (_) {}
+              }
+              const sData = staffSnap.data();
+              state.profile = {
+                type: 'staff',
+                username: sData.username,
+                alias: sData.alias,
+                role: sData.role
+              };
+              bootAppShell();
+              return;
+            } else {
+              localStorage.removeItem('hsv_staff_session');
+            }
+          } catch (e) {
+            localStorage.removeItem('hsv_staff_session');
+          }
+        }
+
+        // 2. Si no hay usuario autenticado, mostrar pantalla de login
+        if (!user || user.isAnonymous) {
           document.getElementById('app-shell').classList.add('hidden');
           document.getElementById('auth-screen').classList.remove('hidden');
           document.getElementById('login-box').classList.remove('hidden');
@@ -1594,17 +1680,17 @@ void loop() {
           return;
         }
 
+        // 3. Usuario autenticado con Google (Administrador Principal)
         state.user = user;
         const email = user.email.toLowerCase();
         const userRef = doc(db, 'users', email);
         const userSnap = await getDoc(userRef);
 
         if (!userSnap.exists()) {
-          // Verificar si la colección users está vacía -> primer administrador
           const allUsersSnap = await getDocs(collection(db, 'users'));
           if (allUsersSnap.empty) {
             state.pendingRole = 'Administrador';
-            showAliasSetup('Primer Administrador Principal');
+            showAliasSetup('Administrador Principal');
             return;
           } else {
             document.getElementById('auth-screen').classList.remove('hidden');
@@ -1627,15 +1713,71 @@ void loop() {
         }
 
         if (!data.alias) {
-          state.pendingRole = data.role || 'Recepción';
+          state.pendingRole = data.role || 'Administrador';
           showAliasSetup(`Rol asignado: ${state.pendingRole}`);
           return;
         }
 
-        state.profile = { email, ...data };
+        state.profile = { type: 'admin_google', email, ...data };
         bootAppShell();
       });
     }
+
+    // Login de trabajador con Usuario y Contraseña
+    window.loginWithStaffCredentials = async () => {
+      const username = document.getElementById('staff-login-user').value.trim().toLowerCase();
+      const password = document.getElementById('staff-login-pass').value;
+      if (!username || !password) return showToast('Ingresa usuario y contraseña', 'warn');
+
+      const btn = document.getElementById('btn-staff-login');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      try {
+        // Iniciar sesión anónima en Firebase si está habilitada (para cumplir request.auth != null)
+        if (!auth.currentUser) {
+          try { await signInAnonymously(auth); } catch (_) {}
+        }
+
+        const staffSnap = await getDoc(doc(db, 'staffUsers', username));
+        if (!staffSnap.exists()) {
+          showToast('Usuario no encontrado', 'error');
+          return;
+        }
+        const staff = staffSnap.data();
+        if (!staff.active) {
+          showToast('Este usuario está bloqueado. Consulta al Administrador.', 'error');
+          return;
+        }
+
+        const passHash = await hashPassword(password);
+        if (staff.passwordHash !== passHash) {
+          showToast('Contraseña incorrecta', 'error');
+          return;
+        }
+
+        localStorage.setItem('hsv_staff_session', JSON.stringify({
+          username: staff.username,
+          passwordHash: staff.passwordHash
+        }));
+
+        state.profile = {
+          type: 'staff',
+          username: staff.username,
+          alias: staff.alias,
+          role: staff.role
+        };
+
+        document.getElementById('staff-login-pass').value = '';
+        await logAudit('Sistema', `Inició turno (${staff.role})`);
+        bootAppShell();
+      } catch (e) {
+        showToast('Error al ingresar: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar al Sistema';
+      }
+    };
 
     function showAliasSetup(badgeText) {
       document.getElementById('auth-screen').classList.remove('hidden');
@@ -1653,12 +1795,13 @@ void loop() {
       const role = state.pendingRole || 'Administrador';
       const profileData = { email, alias, role, active: true, createdAt: Date.now() };
       await setDoc(doc(db, 'users', email), profileData, { merge: true });
-      state.profile = profileData;
+      state.profile = { type: 'admin_google', ...profileData };
       bootAppShell();
     };
 
     window.loginWithGoogle = async () => {
       try {
+        localStorage.removeItem('hsv_staff_session');
         const provider = new GoogleAuthProvider();
         await signInWithPopup(auth, provider);
       } catch (e) {
@@ -1667,7 +1810,15 @@ void loop() {
     };
 
     window.logoutUser = async () => {
+      localStorage.removeItem('hsv_staff_session');
+      state.profile = null;
       await signOut(auth);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
+      document.getElementById('alias-setup-box').classList.add('hidden');
+      document.getElementById('denied-box').classList.add('hidden');
+      lucide.createIcons();
     };
 
     function bootAppShell() {
@@ -1677,7 +1828,6 @@ void loop() {
       document.getElementById('user-role-badge').textContent = state.profile.role;
       document.getElementById('user-avatar-initials').textContent = state.profile.alias.slice(0, 2).toUpperCase();
 
-      // Control de acceso por rol
       const role = state.profile.role;
       document.querySelectorAll('.admin-only').forEach(el => {
         el.classList.toggle('hidden', role !== 'Administrador');
@@ -1687,7 +1837,10 @@ void loop() {
       document.getElementById('rep-date-from').value = todayStr();
       document.getElementById('rep-date-to').value = todayStr();
 
-      startRealtimeListeners();
+      if (!state.listenersStarted) {
+        state.listenersStarted = true;
+        startRealtimeListeners();
+      }
       switchTab(role === 'Bar / Cocina' ? 'pos' : 'dashboard');
       lucide.createIcons();
     }
@@ -1756,8 +1909,8 @@ void loop() {
         renderDashboard();
       });
 
-      onSnapshot(collection(db, 'users'), (snap) => {
-        state.usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      onSnapshot(collection(db, 'staffUsers'), (snap) => {
+        state.staffList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderUsersTable();
       });
 
@@ -1790,7 +1943,7 @@ void loop() {
         inventory: 'Inventario y Recetas',
         clients: 'Clientes y Vehículos',
         cash: 'Caja Diaria y Reportes',
-        users: 'Usuarios y Bitácora'
+        users: 'Trabajadores y Bitácora'
       };
       document.getElementById('mobile-header-title').textContent = titles[tabId] || 'Sol del Valle';
       toggleMobileMenu(false);
@@ -1812,8 +1965,10 @@ void loop() {
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
     // =========================================================================
-    // MÓDULO DE CABAÑAS (FOTOS + SOLO DORMIDA / EN PAQUETE + CUENTA UNIFICADA)
+    // MÓDULO DE CABAÑAS (CORREGIDO: ANULACIÓN LIBERA EL LUGAR INMEDIATAMENTE)
     // =========================================================================
+    const isStayBlocking = (r) => r && (r.status === 'activa' || r.status === 'reservada');
+
     window.openCabinFormModal = (cabinId = null) => {
       document.getElementById('cabin-edit-id').value = cabinId || '';
       if (cabinId) {
@@ -1954,7 +2109,6 @@ void loop() {
       const lodgingSubtotal = units * Number(stay.baseRate || 0);
       const extraGuestsTotal = Number(stay.extraGuests || 0) * Number(stay.extraPersonRate || 0) * (stay.rateMode === 'horas' ? 1 : units);
 
-      // Horas extra si está activa y superó salida
       let extraHours = 0;
       if (stay.status === 'activa' && now > outDate) {
         extraHours = Math.ceil((now - outDate) / (1000 * 60 * 60));
@@ -1980,7 +2134,11 @@ void loop() {
 
       grid.innerHTML = state.cabins.map(c => {
         const activeStay = getActiveStayForCabin(c);
-        const upcomingRes = state.reservations.find(r => r.cabinId === c.id && r.status === 'reservada');
+        // Solo toma reservas con estado 'reservada' (ignora 'cancelada', 'anulada' o 'finalizada')
+        const upcomingRes = state.reservations
+          .filter(r => r.cabinId === c.id && r.status === 'reservada')
+          .sort((a, b) => (a.checkIn || '').localeCompare(b.checkIn || ''))[0];
+
         let status = activeStay ? 'ocupada' : (c.status === 'limpieza' ? 'limpieza' : (upcomingRes ? 'reservada' : 'disponible'));
 
         if (status === 'disponible') avail++;
@@ -2013,7 +2171,10 @@ void loop() {
         } else if (upcomingRes) {
           stayHtml = `
             <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
-              <p class="font-bold text-amber-900">Próxima reserva: ${upcomingRes.clientName}</p>
+              <div class="flex justify-between items-center">
+                <p class="font-bold text-amber-900">Próxima reserva: ${upcomingRes.clientName}</p>
+                <button onclick="cancelReservation('${upcomingRes.id}')" class="text-[10px] font-bold text-rose-700 hover:underline">Anular</button>
+              </div>
               <p class="text-[11px] text-amber-800">Entrada: ${upcomingRes.checkIn.replace('T', ' ')}</p>
             </div>
           `;
@@ -2076,7 +2237,7 @@ void loop() {
       document.getElementById('count-res').textContent = res;
       document.getElementById('count-clean').textContent = clean;
 
-      // Tabla de reservas próximas
+      // Tabla de reservas próximas (solo estado 'reservada')
       const resTable = document.getElementById('upcoming-reservations-table');
       const upcoming = state.reservations.filter(r => r.status === 'reservada');
       resTable.innerHTML = upcoming.length ? upcoming.map(r => {
@@ -2091,6 +2252,7 @@ void loop() {
             <td class="p-3 text-right space-x-1">
               <button onclick="activateReservationCheckin('${r.id}')" class="px-2.5 py-1 rounded-lg bg-forest-800 text-white font-semibold">Check-in</button>
               <button onclick="openStayDetailModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-sand-200 text-slate-800 font-semibold">Cuenta</button>
+              <button onclick="cancelReservation('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold">Anular</button>
             </td>
           </tr>
         `;
@@ -2099,7 +2261,39 @@ void loop() {
       lucide.createIcons();
     }
 
-    // Check-in / Reserva Modal
+    // =========================================================================
+    // FUNCIÓN DE ANULACIÓN / CANCELACIÓN DE RESERVA (LIBERA CABAÑA Y FECHAS)
+    // =========================================================================
+    window.cancelReservation = async (resId) => {
+      const r = state.reservations.find(x => x.id === resId);
+      if (!r) return;
+      if (!confirm(`¿Seguro que deseas ANULAR la reserva de ${r.clientName} en ${r.cabinName}? El lugar quedará libre de inmediato.`)) return;
+
+      // 1. Marcar la reserva como 'cancelada' (esto la excluye de calendario, vista pública y tarjetas)
+      await updateDoc(doc(db, 'reservations', resId), {
+        status: 'cancelada',
+        canceledAt: Date.now(),
+        canceledBy: state.profile.alias
+      });
+
+      // 2. Verificar si la cabaña tiene alguna otra estadía activa o reserva vigente
+      const cabin = state.cabins.find(c => c.id === r.cabinId);
+      if (cabin) {
+        const stillActive = state.reservations.find(other => other.id !== resId && other.cabinId === cabin.id && other.status === 'activa');
+        if (!stillActive) {
+          await updateDoc(doc(db, 'cabins', cabin.id), {
+            status: 'disponible',
+            currentStayId: null
+          });
+        }
+      }
+
+      await logAudit('Cabañas', `Anuló reserva de ${r.clientName} en ${r.cabinName}`);
+      showToast('Reserva anulada. El lugar ya está libre y disponible.');
+      closeModal('modal-stay-detail');
+    };
+
+    // Check-in / Reserva Modal (con validación de cruce de fechas)
     window.openStayModal = (preselectCabinId = null) => {
       const sel = document.getElementById('stay-cabin-id');
       sel.innerHTML = state.cabins.map(c => `<option value="${c.id}">${c.name} (Cap. ${c.capacity})</option>`).join('');
@@ -2156,7 +2350,19 @@ void loop() {
       const cabin = state.cabins.find(c => c.id === document.getElementById('stay-cabin-id').value);
       const clientDoc = document.getElementById('stay-doc').value.trim();
       const clientName = document.getElementById('stay-name').value.trim();
-      if (!cabin || !clientName) return showToast('Completa cabaña y nombre del huésped', 'warn');
+      const checkIn = document.getElementById('stay-checkin').value;
+      const checkOut = document.getElementById('stay-checkout').value;
+      if (!cabin || !clientName || !checkIn || !checkOut) return showToast('Completa cabaña, fechas y nombre del huésped', 'warn');
+
+      // Validar cruce de fechas solo contra reservas activas o reservadas (ignora anuladas/canceladas)
+      const hasOverlap = state.reservations.some(r =>
+        r.cabinId === cabin.id &&
+        isStayBlocking(r) &&
+        !(checkOut <= r.checkIn || checkIn >= r.checkOut)
+      );
+      if (hasOverlap) {
+        return showToast('Esa cabaña ya tiene una reserva vigente o estadía activa en esas fechas', 'error');
+      }
 
       const type = document.getElementById('stay-type').value;
       const mode = document.getElementById('stay-rate-mode').value;
@@ -2184,8 +2390,8 @@ void loop() {
         vehiclePlate: document.getElementById('stay-plate').value.trim().toUpperCase(),
         guests,
         extraGuests,
-        checkIn: document.getElementById('stay-checkin').value,
-        checkOut: document.getElementById('stay-checkout').value,
+        checkIn,
+        checkOut,
         baseRate,
         extraPersonRate: cabin.extraPersonRate || 0,
         extraHourRate: cabin.extraHourRate || 0,
@@ -2203,7 +2409,6 @@ void loop() {
         await updateDoc(doc(db, 'cabins', cabin.id), { status: 'ocupada', currentStayId: docRef.id });
       }
 
-      // Guardar/actualizar cliente
       if (clientDoc) {
         await setDoc(doc(db, 'clients', clientDoc), {
           docId: clientDoc,
@@ -2228,7 +2433,7 @@ void loop() {
       showToast('Huésped ingresó a cabaña');
     };
 
-    // Detalle de cuenta unificada y Check-out
+    // Detalle de cuenta unificada, Anulación y Check-out
     window.openStayDetailModal = (stayId) => {
       const s = state.reservations.find(x => x.id === stayId);
       if (!s) return;
@@ -2285,9 +2490,16 @@ void loop() {
         </div>
 
         <div class="flex flex-wrap justify-between gap-2 pt-2">
-          <button onclick="printStayAccountTicket('${s.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white font-bold flex items-center gap-1.5">
-            <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / WhatsApp Cuenta
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="printStayAccountTicket('${s.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white font-bold flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / WhatsApp
+            </button>
+            ${isStayBlocking(s) ? `
+              <button onclick="cancelReservation('${s.id}')" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">
+                Anular Reserva / Liberar
+              </button>
+            ` : ''}
+          </div>
           ${s.status === 'activa' ? `
             <button onclick="checkoutStay('${s.id}')" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">
               Liquidar y Realizar Check-out
@@ -2323,7 +2535,7 @@ void loop() {
       await logAudit('Cabañas', `Check-out finalizado en ${s.cabinName} (${s.clientName})`);
       showToast('Check-out completado. Cabaña pasó a Limpieza.');
       closeModal('modal-stay-detail');
-      printStayAccountTicket(stayId, payments);
+      printStayAccountTicket(stayId);
     };
 
     // =========================================================================
@@ -2345,9 +2557,10 @@ void loop() {
         const cover = (c.photos && c.photos.length) ? c.photos[c.coverIndex || 0] : null;
         let isBusy = false;
         if (filterIn && filterOut) {
+          // Solo bloquea si está 'activa' o 'reservada' (ignora anuladas/canceladas)
           isBusy = state.reservations.some(r =>
             r.cabinId === c.id &&
-            (r.status === 'activa' || r.status === 'reservada') &&
+            isStayBlocking(r) &&
             !(filterOut <= r.checkIn.slice(0, 10) || filterIn >= r.checkOut.slice(0, 10))
           );
         }
@@ -2411,6 +2624,17 @@ void loop() {
       if (!clientName || !clientPhone || !checkIn || !checkOut) {
         return alert('Por favor completa fechas, nombre y teléfono.');
       }
+
+      // Verificar disponibilidad real antes de enviar solicitud
+      const conflict = state.reservations.some(r =>
+        r.cabinId === cabinId &&
+        isStayBlocking(r) &&
+        !(checkOut <= r.checkIn.slice(0, 10) || checkIn >= r.checkOut.slice(0, 10))
+      );
+      if (conflict) {
+        return alert('Lo sentimos, esa cabaña ya está reservada en esas fechas. Por favor elige otras fechas u otra cabaña.');
+      }
+
       await addDoc(collection(db, 'publicRequests'), {
         cabinId,
         cabinName: c?.name || 'Cabaña',
@@ -2524,13 +2748,13 @@ void loop() {
         days.forEach(day => {
           const match = state.reservations.find(r =>
             r.cabinId === c.id &&
-            (r.status === 'activa' || r.status === 'reservada') &&
+            isStayBlocking(r) &&
             day >= r.checkIn.slice(0, 10) &&
             day < r.checkOut.slice(0, 10)
           );
           if (match) {
             const bg = match.status === 'activa' ? 'bg-rose-500 text-white' : 'bg-amber-400 text-forest-950';
-            html += `<td class="p-1 border-l border-slate-100"><div class="${bg} rounded px-1.5 py-1 text-[10px] font-bold truncate" title="${match.clientName}">${match.clientName.split(' ')[0]}</div></td>`;
+            html += `<td class="p-1 border-l border-slate-100"><div onclick="openStayDetailModal('${match.id}')" class="cursor-pointer ${bg} rounded px-1.5 py-1 text-[10px] font-bold truncate" title="${match.clientName} (clic para gestionar o anular)">${match.clientName.split(' ')[0]}</div></td>`;
           } else {
             html += `<td class="p-1 border-l border-slate-100 text-center text-emerald-500">·</td>`;
           }
@@ -2892,7 +3116,6 @@ void loop() {
       lucide.createIcons();
     }
 
-    // POS Catálogo Visual con Fotos
     window.setPosCategory = (cat) => {
       state.posCategory = cat;
       document.querySelectorAll('.pos-cat-btn').forEach(b => {
@@ -2910,7 +3133,6 @@ void loop() {
       if (!grid) return;
       const term = (document.getElementById('pos-search')?.value || '').toLowerCase();
 
-      // Actualizar selector de cabañas ocupadas en POS
       const cabSel = document.getElementById('pos-cabin-select');
       const occupiedStays = state.reservations.filter(r => r.status === 'activa');
       cabSel.innerHTML = occupiedStays.length
@@ -3019,7 +3241,6 @@ void loop() {
       const total = state.posCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
       const payMethod = document.getElementById('pos-pay-method').value;
 
-      // Descontar inventario (directo o por escandallo/receta)
       for (const item of state.posCart) {
         const prod = state.inventory.find(x => x.id === item.productId);
         if (!prod) continue;
@@ -3037,7 +3258,6 @@ void loop() {
         }
       }
 
-      // Si se carga a cabaña, agregar a consumptions de la estadía
       if (targetType === 'cabana' && reservationId) {
         const stay = state.reservations.find(r => r.id === reservationId);
         const newConsumptions = [
@@ -3101,7 +3321,6 @@ void loop() {
       showToast('Comanda marcada como entregada');
     };
 
-    // Compras, Mermas y Conteo Físico
     window.openStockMoveModal = (type) => {
       document.getElementById('move-type').value = type;
       document.getElementById('modal-move-title').textContent = type === 'compra' ? 'Ingresar Compra a Bodega' : 'Registrar Ajuste / Merma';
@@ -3159,7 +3378,7 @@ void loop() {
     };
 
     // =========================================================================
-    // CLIENTES, CAJA DIARIA, REPORTES Y TICKETS (58mm / 80mm / A4 / PDF)
+    // CLIENTES, CAJA DIARIA, REPORTES Y TICKETS
     // =========================================================================
     function renderClientsTable() {
       const tbody = document.getElementById('clients-table');
@@ -3440,40 +3659,86 @@ void loop() {
     };
 
     // =========================================================================
-    // USUARIOS Y BITÁCORA
+    // TRABAJADORES (USUARIO + CONTRASEÑA) Y BITÁCORA
     // =========================================================================
-    window.addWhitelistUser = async () => {
-      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
-      const alias = document.getElementById('new-user-alias').value.trim();
-      const role = document.getElementById('new-user-role').value;
-      if (!email || !alias) return showToast('Ingresa correo y alias', 'warn');
+    window.createStaffAccount = async () => {
+      const rawUser = document.getElementById('new-staff-username').value.trim().toLowerCase();
+      const username = rawUser.replace(/[^a-z0-9._-]/g, '');
+      const password = document.getElementById('new-staff-password').value;
+      const alias = document.getElementById('new-staff-alias').value.trim();
+      const role = document.getElementById('new-staff-role').value;
 
-      await setDoc(doc(db, 'users', email), { email, alias, role, active: true, createdAt: Date.now() });
-      await logAudit('Usuarios', `Autorizó usuario ${alias} (${role})`);
-      document.getElementById('new-user-email').value = '';
-      document.getElementById('new-user-alias').value = '';
-      showToast('Usuario autorizado');
+      if (!username || username.length < 3) return showToast('El usuario debe tener al menos 3 caracteres (letras/números)', 'warn');
+      if (!password || password.length < 4) return showToast('La contraseña debe tener al menos 4 caracteres', 'warn');
+      if (!alias) return showToast('Ingresa el nombre o alias del trabajador', 'warn');
+
+      const existing = await getDoc(doc(db, 'staffUsers', username));
+      if (existing.exists()) return showToast('Ese nombre de usuario ya existe', 'error');
+
+      const passwordHash = await hashPassword(password);
+      await setDoc(doc(db, 'staffUsers', username), {
+        username,
+        passwordHash,
+        alias,
+        role,
+        active: true,
+        createdAt: Date.now()
+      });
+
+      await logAudit('Usuarios', `Creó trabajador ${alias} (usuario: ${username}, rol: ${role})`);
+      document.getElementById('new-staff-username').value = '';
+      document.getElementById('new-staff-password').value = '';
+      document.getElementById('new-staff-alias').value = '';
+      showToast(`Trabajador "${username}" creado con éxito`);
     };
 
-    window.toggleUserActive = async (email, current) => {
-      await updateDoc(doc(db, 'users', email), { active: !current });
-      await logAudit('Usuarios', `${!current ? 'Activó' : 'Desactivó'} acceso a ${email}`);
+    window.toggleStaffActive = async (username, current) => {
+      await updateDoc(doc(db, 'staffUsers', username), { active: !current });
+      await logAudit('Usuarios', `${!current ? 'Activó' : 'Bloqueó'} acceso de ${username}`);
+      showToast(!current ? 'Usuario activado' : 'Usuario bloqueado');
+    };
+
+    window.openResetStaffPassModal = (username, alias) => {
+      document.getElementById('reset-staff-username').value = username;
+      document.getElementById('reset-staff-label').textContent = `${alias} (${username})`;
+      document.getElementById('reset-staff-newpass').value = '';
+      document.getElementById('modal-staff-pass').classList.remove('hidden');
+    };
+
+    window.saveStaffNewPassword = async () => {
+      const username = document.getElementById('reset-staff-username').value;
+      const newPass = document.getElementById('reset-staff-newpass').value;
+      if (!newPass || newPass.length < 4) return showToast('Mínimo 4 caracteres', 'warn');
+      const passwordHash = await hashPassword(newPass);
+      await updateDoc(doc(db, 'staffUsers', username), { passwordHash });
+      await logAudit('Usuarios', `Cambió contraseña de ${username}`);
+      showToast('Contraseña actualizada');
+      closeModal('modal-staff-pass');
+    };
+
+    window.deleteStaffAccount = async (username) => {
+      if (!confirm(`¿Eliminar permanentemente al trabajador "${username}"?`)) return;
+      await deleteDoc(doc(db, 'staffUsers', username));
+      await logAudit('Usuarios', `Eliminó trabajador ${username}`);
+      showToast('Trabajador eliminado');
     };
 
     function renderUsersTable() {
       const tbody = document.getElementById('users-table');
       if (!tbody) return;
-      tbody.innerHTML = state.usersList.map(u => `
+      tbody.innerHTML = state.staffList.length ? state.staffList.map(u => `
         <tr>
-          <td class="p-2.5">${u.email}</td>
+          <td class="p-2.5 font-mono font-bold text-slate-900">${u.username}</td>
           <td class="p-2.5 font-bold">${u.alias}</td>
           <td class="p-2.5">${u.role}</td>
-          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.active ? 'Activo' : 'Inactivo'}</span></td>
-          <td class="p-2.5 text-right">
-            <button onclick="toggleUserActive('${u.email}', ${u.active})" class="px-2.5 py-1 rounded bg-sand-200 font-semibold">${u.active ? 'Bloquear' : 'Activar'}</button>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.active ? 'Activo' : 'Bloqueado'}</span></td>
+          <td class="p-2.5 text-right space-x-1">
+            <button onclick="openResetStaffPassModal('${u.username}', '${u.alias}')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-semibold">Clave</button>
+            <button onclick="toggleStaffActive('${u.username}', ${u.active})" class="px-2.5 py-1 rounded bg-sand-200 font-semibold">${u.active ? 'Bloquear' : 'Activar'}</button>
+            <button onclick="deleteStaffAccount('${u.username}')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-700 font-semibold">Eliminar</button>
           </td>
         </tr>
-      `).join('');
+      `).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-400">Aún no has creado cuentas de trabajadores. Créalas arriba con usuario y contraseña.</td></tr>`;
     }
 
     function renderAuditTable() {
@@ -3514,7 +3779,6 @@ void loop() {
       const openShift = state.cashShifts.find(s => s.status === 'abierta');
       document.getElementById('kpi-cash-status').textContent = openShift ? `Caja abierta (${openShift.openedBy})` : 'Caja cerrada';
 
-      // Mini mapa de cabañas
       const mini = document.getElementById('dash-cabins-mini');
       mini.innerHTML = state.cabins.map(c => {
         const stay = getActiveStayForCabin(c);
@@ -3529,7 +3793,6 @@ void loop() {
         `;
       }).join('');
 
-      // Alertas de stock bajo
       const alertsBox = document.getElementById('dash-stock-alerts');
       const lowItems = state.inventory.filter(i => i.saleType !== 'receta' && Number(i.stock || 0) <= Number(i.minStock || 0));
       alertsBox.innerHTML = lowItems.length
