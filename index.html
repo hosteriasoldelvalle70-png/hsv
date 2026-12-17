@@ -789,6 +789,9 @@
               <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Base de Clientes y Vehículos</h2>
               <p class="text-xs sm:text-sm text-slate-500">Historial de huéspedes, contactos y control de placas en parqueadero</p>
             </div>
+            <button onclick="openClientModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold shadow-sm transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> + Nuevo Cliente
+            </button>
           </div>
           <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm space-y-4">
             <input type="text" id="client-search-input" oninput="renderClientsTable()" placeholder="Buscar por cédula/RUC, nombre o placa..." class="w-full sm:w-80 text-xs border border-slate-300 rounded-xl px-3.5 py-2 bg-sand-50" />
@@ -801,6 +804,7 @@
                     <th class="p-3">Teléfono</th>
                     <th class="p-3">Correo</th>
                     <th class="p-3">Placa Vehículo</th>
+                    <th class="p-3 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="clients-table" class="divide-y divide-slate-100"></tbody>
@@ -1550,6 +1554,45 @@ void loop() {
         <button onclick="setHistoryAllDates()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-semibold hover:bg-slate-100">Todo el historial</button>
       </div>
       <div id="history-staff-body" class="space-y-4 text-xs max-h-[62vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 15: CREAR / EDITAR CLIENTE Y VEHÍCULO -->
+  <div id="modal-client" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="modal-client-title" class="font-bold text-lg text-slate-900">Nuevo Cliente</h3>
+        <button onclick="closeModal('modal-client')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="client-edit-mode" value="new" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Cédula / RUC *</label>
+          <input type="text" id="client-form-doc" placeholder="Ej. 0102345678" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nombre Completo *</label>
+          <input type="text" id="client-form-name" placeholder="Ej. Juan Pérez" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Teléfono / WhatsApp</label>
+            <input type="tel" id="client-form-phone" placeholder="0991234567" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Placa Vehículo</label>
+            <input type="text" id="client-form-plate" placeholder="Ej. ABC-1234" class="w-full border border-slate-300 rounded-xl px-3 py-2 uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Correo Electrónico</label>
+          <input type="email" id="client-form-email" placeholder="cliente@correo.com" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-client')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="saveClientForm()" class="px-5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold">Guardar Cliente</button>
+      </div>
     </div>
   </div>
 
@@ -3534,16 +3577,85 @@ void loop() {
         (c.name || '').toLowerCase().includes(q) ||
         (c.plate || '').toLowerCase().includes(q)
       );
-      tbody.innerHTML = filtered.map(c => `
+      tbody.innerHTML = filtered.length ? filtered.map(c => {
+        const docKey = (c.docId || c.id || '').replace(/'/g, "\\'");
+        return `
         <tr>
           <td class="p-3 font-bold">${c.docId || '-'}</td>
           <td class="p-3">${c.name || '-'}</td>
           <td class="p-3">${c.phone || '-'}</td>
           <td class="p-3">${c.email || '-'}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded bg-sand-200 font-bold">${c.plate || 'Sin vehículo'}</span></td>
+          <td class="p-3 text-right space-x-1">
+            <button onclick="openClientModal('${docKey}')" class="px-2.5 py-1 rounded-lg bg-sand-200 hover:bg-sand-300 font-semibold text-slate-800">Editar</button>
+            <button onclick="deleteClient('${docKey}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold">Eliminar</button>
+          </td>
         </tr>
-      `).join('');
+      `;}).join('') : `<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay clientes registrados. Usa "+ Nuevo Cliente" para agregar uno.</td></tr>`;
     }
+
+    window.openClientModal = (docId = null) => {
+      const docInput = document.getElementById('client-form-doc');
+      if (docId) {
+        const c = state.clients.find(x => (x.docId === docId) || (x.id === docId));
+        if (!c) return;
+        document.getElementById('modal-client-title').textContent = 'Editar Cliente';
+        document.getElementById('client-edit-mode').value = 'edit';
+        docInput.value = c.docId || c.id || '';
+        docInput.readOnly = true;
+        docInput.classList.add('bg-slate-100');
+        document.getElementById('client-form-name').value = c.name || '';
+        document.getElementById('client-form-phone').value = c.phone || '';
+        document.getElementById('client-form-email').value = c.email || '';
+        document.getElementById('client-form-plate').value = c.plate || '';
+      } else {
+        document.getElementById('modal-client-title').textContent = 'Nuevo Cliente';
+        document.getElementById('client-edit-mode').value = 'new';
+        docInput.value = '';
+        docInput.readOnly = false;
+        docInput.classList.remove('bg-slate-100');
+        document.getElementById('client-form-name').value = '';
+        document.getElementById('client-form-phone').value = '';
+        document.getElementById('client-form-email').value = '';
+        document.getElementById('client-form-plate').value = '';
+      }
+      document.getElementById('modal-client').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.saveClientForm = async () => {
+      const docId = document.getElementById('client-form-doc').value.trim();
+      const name = document.getElementById('client-form-name').value.trim();
+      const phone = document.getElementById('client-form-phone').value.trim();
+      const email = document.getElementById('client-form-email').value.trim();
+      const plate = document.getElementById('client-form-plate').value.trim().toUpperCase();
+      const isEdit = document.getElementById('client-edit-mode').value === 'edit';
+
+      if (!docId) return showToast('Ingresa la cédula o RUC del cliente', 'warn');
+      if (!name) return showToast('Ingresa el nombre completo del cliente', 'warn');
+
+      await setDoc(doc(db, 'clients', docId), {
+        docId,
+        name,
+        phone,
+        email,
+        plate,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      await logAudit('Clientes', `${isEdit ? 'Editó' : 'Creó'} cliente: ${name} (${docId})`);
+      showToast(isEdit ? 'Cliente actualizado con éxito' : 'Cliente registrado con éxito');
+      closeModal('modal-client');
+    };
+
+    window.deleteClient = async (docId) => {
+      const c = state.clients.find(x => (x.docId === docId) || (x.id === docId));
+      const label = c ? `${c.name} (${docId})` : docId;
+      if (!confirm(`¿Seguro que deseas eliminar al cliente ${label}?`)) return;
+      await deleteDoc(doc(db, 'clients', c?.id || docId));
+      await logAudit('Clientes', `Eliminó cliente: ${label}`);
+      showToast('Cliente eliminado');
+    };
 
     function renderCashModule() {
       const card = document.getElementById('cash-shift-card');
