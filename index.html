@@ -129,6 +129,13 @@
       </div>
 
       <div id="pub-cabins-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div class="bg-white rounded-2xl p-6 border border-sand-200 shadow-sm space-y-2">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-forest-700"></i> Términos y Condiciones de Reserva
+        </h3>
+        <pre id="pub-terms-display" class="whitespace-pre-wrap font-sans text-xs text-slate-600 leading-relaxed"></pre>
+      </div>
     </main>
   </div>
 
@@ -1298,6 +1305,10 @@
           <label class="block font-bold text-slate-700 mb-1">Pie de Página del Comprobante</label>
           <input type="text" id="cfg-ticket-footer" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Términos y Condiciones de Reserva (Web y Tickets)</label>
+          <textarea id="cfg-ticket-terms" rows="5" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-[11px] leading-relaxed" placeholder="Escribe aquí las políticas de check-in, check-out, cancelaciones, piscina, etc."></textarea>
+        </div>
       </div>
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('modal-ticket-settings')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
@@ -1466,10 +1477,20 @@ void loop() {
           <label class="block font-bold text-slate-700 mb-1">Comentarios adicionales</label>
           <textarea id="pub-book-notes" rows="2" placeholder="Hora estimada de llegada o consultas..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
         </div>
+        <div class="bg-sand-50 border border-sand-200 rounded-xl p-3 space-y-2">
+          <details class="text-[11px] text-slate-600">
+            <summary class="font-bold text-forest-800 cursor-pointer hover:underline">Ver Términos y Condiciones de Reserva</summary>
+            <pre id="pub-book-terms-text" class="whitespace-pre-wrap font-sans text-[11px] text-slate-600 mt-2 max-h-32 overflow-y-auto leading-relaxed"></pre>
+          </details>
+          <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-800 cursor-pointer">
+            <input type="checkbox" id="pub-book-accept-terms" onchange="togglePublicBookingSubmit()" class="mt-0.5 rounded border-slate-300 text-forest-800" />
+            <span>He leído y acepto los Términos y Condiciones de Hostería Sol del Valle</span>
+          </label>
+        </div>
       </div>
       <div class="flex justify-end gap-2">
         <button onclick="closeModal('modal-public-booking')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
-        <button onclick="submitPublicBooking()" class="px-5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold">Enviar Solicitud</button>
+        <button id="btn-submit-pub-booking" disabled onclick="submitPublicBooking()" class="px-5 py-2 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed text-xs font-bold transition">Enviar Solicitud</button>
       </div>
     </div>
   </div>
@@ -1684,7 +1705,14 @@ void loop() {
         ticketFooter: '¡Gracias por su visita! Vuelva pronto.',
         poolAdult: 5.00,
         poolChild: 3.00,
-        poolSenior: 2.50
+        poolSenior: 2.50,
+        termsAndConditions: `1. Check-in: 14:00 | Check-out: 12:00. Salidas tardías generan cargo por hora extra.
+2. El abono/anticipo confirma la reserva y no es reembolsable en caso de no presentación.
+3. El saldo pendiente se cancela al momento de ingresar a la cabaña.
+4. Horario de uso de piscina y áreas húmedas: 09:00 a 19:00 (menores supervisados por un adulto).
+5. Cualquier daño a las instalaciones, mobiliario o lencería será cargado a la cuenta del huésped.
+6. Se solicita respetar el horario de descanso nocturno a partir de las 22:00.
+7. Prohibido el ingreso de bebidas o alimentos externos a las áreas de restaurante y piscina.`
       },
       cabinFormPhotos: [],
       cabinFormCover: 0,
@@ -1795,6 +1823,12 @@ void loop() {
       onSnapshot(collection(db, 'cabins'), (snap) => {
         state.cabins = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderPublicCabins();
+      });
+      onSnapshot(doc(db, 'settings', 'general'), (snap) => {
+        if (snap.exists()) {
+          Object.assign(state.settings, snap.data());
+        }
+        renderPublicTerms();
       });
       onSnapshot(collection(db, 'reservations'), (snap) => {
         state.reservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2731,6 +2765,25 @@ void loop() {
       showToast('Enlace público copiado al portapapeles');
     };
 
+    
+    function renderPublicTerms() {
+      const txt = state.settings.termsAndConditions || '';
+      const d1 = document.getElementById('pub-terms-display');
+      const d2 = document.getElementById('pub-book-terms-text');
+      if (d1) d1.textContent = txt;
+      if (d2) d2.textContent = txt;
+    }
+
+    window.togglePublicBookingSubmit = () => {
+      const chk = document.getElementById('pub-book-accept-terms');
+      const btn = document.getElementById('btn-submit-pub-booking');
+      if (!chk || !btn) return;
+      btn.disabled = !chk.checked;
+      btn.className = chk.checked
+        ? 'px-5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold transition'
+        : 'px-5 py-2 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed text-xs font-bold transition';
+    };
+
     window.renderPublicCabins = () => {
       const grid = document.getElementById('pub-cabins-grid');
       if (!grid) return;
@@ -2795,6 +2848,9 @@ void loop() {
       document.getElementById('pub-book-cabin-name').textContent = `Reservar: ${c.name}`;
       document.getElementById('pub-book-in').value = document.getElementById('pub-filter-in').value || todayStr();
       document.getElementById('pub-book-out').value = document.getElementById('pub-filter-out').value || '';
+      const chk = document.getElementById('pub-book-accept-terms');
+      if (chk) { chk.checked = false; togglePublicBookingSubmit(); }
+      renderPublicTerms();
       document.getElementById('modal-public-booking').classList.remove('hidden');
     };
 
@@ -2807,6 +2863,9 @@ void loop() {
       const checkOut = document.getElementById('pub-book-out').value;
       if (!clientName || !clientPhone || !checkIn || !checkOut) {
         return alert('Por favor completa fechas, nombre y teléfono.');
+      }
+      if (!document.getElementById('pub-book-accept-terms')?.checked) {
+        return alert('Debes leer y aceptar los Términos y Condiciones para enviar tu solicitud.');
       }
 
       // Verificar disponibilidad real antes de enviar solicitud
@@ -2829,6 +2888,7 @@ void loop() {
         checkIn,
         checkOut,
         notes: document.getElementById('pub-book-notes').value.trim(),
+        termsAccepted: true,
         status: 'pendiente',
         createdAt: Date.now()
       });
@@ -2871,7 +2931,7 @@ void loop() {
       const r = state.publicRequests.find(x => x.id === reqId);
       const c = state.cabins.find(x => x.id === r.cabinId);
       const baseRate = r.rateMode === 'paquete' ? (c?.ratePackage || 65) : (c?.rateNight || 45);
-      await addDoc(collection(db, 'reservations'), {
+      const resPayload = {
         cabinId: r.cabinId,
         cabinName: r.cabinName,
         rateMode: r.rateMode,
@@ -2886,13 +2946,16 @@ void loop() {
         extraHourRate: c?.extraHourRate || 5,
         payments: [],
         consumptions: [],
+        termsAccepted: r.termsAccepted !== false,
         status: 'reservada',
         createdAt: Date.now(),
         createdBy: state.profile.alias
-      });
+      };
+      const newResRef = await addDoc(collection(db, 'reservations'), resPayload);
       await updateDoc(doc(db, 'publicRequests', reqId), { status: 'aprobada' });
       await logAudit('Cabañas', `Aprobó solicitud web de ${r.clientName} (${r.cabinName})`);
-      showToast('Reserva aprobada y bloqueada en calendario');
+      showToast('Reserva aprobada. Ticket listo para enviar por WhatsApp.');
+      showReservationConfirmationTicket({ id: newResRef.id, ...resPayload });
     };
 
     window.rejectWebRequest = async (reqId) => {
@@ -3850,6 +3913,7 @@ void loop() {
       document.getElementById('cfg-ticket-format').value = state.settings.ticketFormat || '80mm';
       document.getElementById('cfg-ticket-header').value = (state.settings.ticketHeader || '').replace(/\\n/g, '\n');
       document.getElementById('cfg-ticket-footer').value = state.settings.ticketFooter || '';
+      document.getElementById('cfg-ticket-terms').value = state.settings.termsAndConditions || '';
       document.getElementById('modal-ticket-settings').classList.remove('hidden');
     };
 
@@ -3857,11 +3921,13 @@ void loop() {
       const ticketFormat = document.getElementById('cfg-ticket-format').value;
       const ticketHeader = document.getElementById('cfg-ticket-header').value;
       const ticketFooter = document.getElementById('cfg-ticket-footer').value;
+      const termsAndConditions = document.getElementById('cfg-ticket-terms').value;
       state.settings.ticketFormat = ticketFormat;
       state.settings.ticketHeader = ticketHeader;
       state.settings.ticketFooter = ticketFooter;
+      state.settings.termsAndConditions = termsAndConditions;
       localStorage.setItem('hsv_ticket_fmt', ticketFormat);
-      await setDoc(doc(db, 'settings', 'general'), { ticketFormat, ticketHeader, ticketFooter }, { merge: true });
+      await setDoc(doc(db, 'settings', 'general'), { ticketFormat, ticketHeader, ticketFooter, termsAndConditions }, { merge: true });
       updateTicketFormatLabels();
       showToast(`Formato de ticket guardado (${ticketFormat})`);
       closeModal('modal-ticket-settings');
@@ -3910,6 +3976,30 @@ void loop() {
         `TOTAL: $${fmtMoney(order.total)}`
       ]);
     }
+
+    
+    window.showReservationConfirmationTicket = (s) => {
+      const t = calcStayTotals(s);
+      const terms = (state.settings.termsAndConditions || '').trim();
+      const lines = [
+        `CONFIRMACIÓN DE RESERVA`,
+        `Cabaña: ${s.cabinName} (${s.rateMode})`,
+        `Huésped: ${s.clientName}`,
+        `Tel/WhatsApp: ${s.clientPhone || 'N/A'}`,
+        `Personas: ${s.guests || 1}`,
+        `Entrada: ${(s.checkIn || '').replace('T', ' ')}`,
+        `Salida: ${(s.checkOut || '').replace('T', ' ')}`,
+        `TOTAL ESTIMADO: $${fmtMoney(t.grandTotal)}`,
+        `ABONADO: $${fmtMoney(t.paidTotal)}`,
+        `SALDO PENDIENTE: $${fmtMoney(t.balance)}`
+      ];
+      if (terms) {
+        lines.push(`--------------------------------`);
+        lines.push(`TÉRMINOS Y CONDICIONES:`);
+        lines.push(terms);
+      }
+      openTicketModal(lines, s.clientPhone || '');
+    };
 
     window.printStayAccountTicket = (stayId) => {
       const s = state.reservations.find(x => x.id === stayId);
