@@ -133,7 +133,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA DE LOGIN (TRABAJADORES CON USUARIO/CLAVE + ADMIN CON GOOGLE) -->
+  <!-- PANTALLA DE LOGIN (NUBE GOOGLE + ACCESO OBLIGATORIO USUARIO/CLAVE)    -->
   <!-- ===================================================================== -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-sand-200">
@@ -146,17 +146,31 @@
           <p class="text-xs text-slate-500 mt-1">Sistema Integral de Gestión (Cabañas, Piscina y Bar)</p>
         </div>
 
-        <div id="login-box" class="mt-6 space-y-5">
-          <!-- Acceso para trabajadores por Usuario y Contraseña -->
+        <div id="login-box" class="mt-6 space-y-4">
+          <!-- Estado de Sincronización en la Nube (Correo Google independiente del rol) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="cloud" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              <div class="min-w-0">
+                <p class="font-bold text-slate-700 leading-tight">Nube / Sincronización</p>
+                <p id="cloud-sync-status" class="text-[11px] text-slate-500 truncate">Sin vincular (solo local)</p>
+              </div>
+            </div>
+            <button type="button" id="btn-cloud-link" onclick="loginWithGoogle()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold text-[11px] shrink-0">
+              Vincular Google
+            </button>
+          </div>
+
+          <!-- Acceso obligatorio para TODOS (incluido Administrador) -->
           <form onsubmit="event.preventDefault(); loginWithStaffCredentials();" class="space-y-3 bg-sand-50 p-4 rounded-2xl border border-sand-200">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="user-check" class="w-4 h-4 text-forest-700"></i> Acceso Personal / Turno
+                <i data-lucide="user-check" class="w-4 h-4 text-forest-700"></i> Inicio de Sesión
               </span>
-              <span class="text-[10px] font-semibold text-slate-500">Usuario y Clave</span>
+              <span class="text-[10px] font-semibold text-slate-500">Todos los usuarios</span>
             </div>
             <div>
-              <input type="text" id="staff-login-user" autocomplete="username" placeholder="Usuario (ej. recepcion1)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
+              <input type="text" id="staff-login-user" autocomplete="username" placeholder="Usuario (ej. admin, recepcion1)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
             </div>
             <div>
               <input type="password" id="staff-login-pass" autocomplete="current-password" placeholder="Contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
@@ -166,18 +180,12 @@
             </button>
           </form>
 
-          <!-- Separador -->
-          <div class="relative flex py-1 items-center">
-            <div class="flex-grow border-t border-slate-200"></div>
-            <span class="flex-shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase">Administración / Sincronización</span>
-            <div class="flex-grow border-t border-slate-200"></div>
+          <!-- Botón de primer arranque (solo visible si no existe ningún Administrador en staffUsers) -->
+          <div id="first-admin-setup-trigger" class="hidden text-center">
+            <button type="button" onclick="openFirstAdminSetup()" class="text-xs font-bold text-amber-700 hover:underline">
+              ¿Primera vez? Crear usuario Administrador inicial
+            </button>
           </div>
-
-          <!-- Acceso Administrador Principal con Google -->
-          <button type="button" onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3 px-5 rounded-xl border-2 border-slate-200 shadow-sm transition active:scale-[0.99] text-sm">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5" />
-            <span>Administrador Principal (Google)</span>
-          </button>
 
           <div class="pt-2 border-t border-slate-100 text-center">
             <a href="?vista=cabanas" class="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-700 hover:text-forest-900">
@@ -186,34 +194,20 @@
           </div>
         </div>
 
-        <!-- Registro inicial de alias si es primer admin -->
-        <div id="alias-setup-box" class="hidden mt-6 text-left space-y-4 bg-sand-100 p-5 rounded-2xl border border-sand-200">
+        <!-- Registro inicial del primer usuario Administrador (Usuario + Clave) -->
+        <div id="alias-setup-box" class="hidden mt-6 text-left space-y-3 bg-sand-100 p-5 rounded-2xl border border-sand-200">
           <div>
-            <span id="setup-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">Configuración Inicial</span>
-            <h2 class="text-base font-bold text-slate-900">Define tu Alias Operativo</h2>
-            <p class="text-xs text-slate-600 mt-0.5">Este nombre aparecerá en tickets y bitácora (nunca se mostrará tu correo).</p>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">Primer Arranque</span>
+            <h2 class="text-base font-bold text-slate-900">Crear Usuario Administrador</h2>
+            <p class="text-xs text-slate-600 mt-0.5">El correo de Google solo sincroniza los datos. Con este usuario y clave entrarás como Administrador.</p>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tu Nombre / Alias (ej. Administración)</label>
-            <input type="text" id="setup-alias-input" placeholder="Ej. Admin Principal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-forest-600 outline-none" />
+          <input type="text" id="first-admin-user" placeholder="Usuario (ej. admin)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          <input type="text" id="first-admin-alias" placeholder="Nombre / Alias (ej. Administración)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          <input type="password" id="first-admin-pass" placeholder="Contraseña (mín. 4 caracteres)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelFirstAdminSetup()" class="flex-1 bg-white border border-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl text-xs">Cancelar</button>
+            <button type="button" onclick="saveFirstAdminAccount()" class="flex-1 bg-forest-800 hover:bg-forest-900 text-white font-semibold py-2.5 rounded-xl text-xs">Crear e Ingresar</button>
           </div>
-          <button onclick="saveInitialAlias()" class="w-full bg-forest-800 hover:bg-forest-900 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-            Guardar e Ingresar al Sistema
-          </button>
-        </div>
-
-        <!-- Mensaje de acceso denegado -->
-        <div id="denied-box" class="hidden mt-6 bg-red-50 border border-red-200 rounded-2xl p-5 text-left space-y-3">
-          <div class="flex items-center gap-2 text-red-700 font-bold text-sm">
-            <i data-lucide="shield-alert" class="w-5 h-5 shrink-0"></i>
-            <span>Cuenta Google no autorizada</span>
-          </div>
-          <p class="text-xs text-red-600 leading-relaxed">
-            La cuenta <strong id="denied-email"></strong> no es el Administrador Principal. Si eres trabajador, inicia sesión arriba usando tu <strong>Usuario y Contraseña</strong>.
-          </p>
-          <button onclick="logoutUser()" class="w-full bg-white border border-red-300 text-red-700 font-semibold py-2 rounded-xl text-xs hover:bg-red-100 transition">
-            Volver al inicio de sesión
-          </button>
         </div>
       </div>
     </div>
@@ -1766,14 +1760,33 @@ void loop() {
       lucide.createIcons();
     } else {
       // =======================================================================
-      // FLUJO DE AUTENTICACIÓN: TRABAJADORES (USUARIO/CLAVE) + ADMIN (GOOGLE)
+      // FLUJO DE AUTENTICACIÓN:
+      // - Google = SOLO sincronización en la nube (NO da rol ni abre el panel)
+      // - Todos (incluido Admin) entran con Usuario y Contraseña desde staffUsers
       // =======================================================================
+      function updateCloudSyncBadge(user) {
+        const lbl = document.getElementById('cloud-sync-status');
+        const btn = document.getElementById('btn-cloud-link');
+        if (!lbl || !btn) return;
+        if (user && !user.isAnonymous && user.email) {
+          lbl.textContent = `Conectado: ${user.email}`;
+          lbl.classList.add('text-emerald-700', 'font-semibold');
+          btn.textContent = 'Cambiar';
+        } else {
+          lbl.textContent = 'Sin vincular (puedes vincular Google)';
+          lbl.classList.remove('text-emerald-700', 'font-semibold');
+          btn.textContent = 'Vincular Google';
+        }
+      }
+
       onAuthStateChanged(auth, async (user) => {
         document.getElementById('loading-screen').classList.add('hidden');
+        state.user = user || null;
+        updateCloudSyncBadge(user);
 
-        // 1. Verificar si hay sesión activa de trabajador guardada localmente
+        // 1. Verificar si hay sesión activa de Usuario/Clave guardada localmente
         const savedStaffRaw = localStorage.getItem('hsv_staff_session');
-        if (savedStaffRaw && (!user || user.isAnonymous)) {
+        if (savedStaffRaw) {
           try {
             const staffSess = JSON.parse(savedStaffRaw);
             const staffSnap = await getDoc(doc(db, 'staffUsers', staffSess.username));
@@ -1799,61 +1812,24 @@ void loop() {
           }
         }
 
-        // 2. Si no hay usuario autenticado, mostrar pantalla de login
-        if (!user || user.isAnonymous) {
-          document.getElementById('app-shell').classList.add('hidden');
-          document.getElementById('auth-screen').classList.remove('hidden');
-          document.getElementById('login-box').classList.remove('hidden');
-          document.getElementById('alias-setup-box').classList.add('hidden');
-          document.getElementById('denied-box').classList.add('hidden');
-          lucide.createIcons();
-          return;
-        }
+        // 2. Aunque el correo de Google esté abierto, SIEMPRE mostrar login por Usuario y Contraseña
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('login-box').classList.remove('hidden');
+        document.getElementById('alias-setup-box').classList.add('hidden');
 
-        // 3. Usuario autenticado con Google (Administrador Principal)
-        state.user = user;
-        const email = user.email.toLowerCase();
-        const userRef = doc(db, 'users', email);
-        const userSnap = await getDoc(userRef);
+        // Mostrar enlace de primer arranque solo si aún no existe ningún Administrador en staffUsers
+        try {
+          const allStaff = await getDocs(collection(db, 'staffUsers'));
+          const hasAdmin = allStaff.docs.some(d => d.data().role === 'Administrador' && d.data().active);
+          document.getElementById('first-admin-setup-trigger').classList.toggle('hidden', hasAdmin);
+        } catch (_) {}
 
-        if (!userSnap.exists()) {
-          const allUsersSnap = await getDocs(collection(db, 'users'));
-          if (allUsersSnap.empty) {
-            state.pendingRole = 'Administrador';
-            showAliasSetup('Administrador Principal');
-            return;
-          } else {
-            document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('login-box').classList.add('hidden');
-            document.getElementById('denied-box').classList.remove('hidden');
-            document.getElementById('denied-email').textContent = email;
-            lucide.createIcons();
-            return;
-          }
-        }
-
-        const data = userSnap.data();
-        if (!data.active) {
-          document.getElementById('auth-screen').classList.remove('hidden');
-          document.getElementById('login-box').classList.add('hidden');
-          document.getElementById('denied-box').classList.remove('hidden');
-          document.getElementById('denied-email').textContent = email;
-          lucide.createIcons();
-          return;
-        }
-
-        if (!data.alias) {
-          state.pendingRole = data.role || 'Administrador';
-          showAliasSetup(`Rol asignado: ${state.pendingRole}`);
-          return;
-        }
-
-        state.profile = { type: 'admin_google', email, ...data };
-        bootAppShell();
+        lucide.createIcons();
       });
     }
 
-    // Login de trabajador con Usuario y Contraseña
+    // Login obligatorio por Usuario y Contraseña (para Admin y Trabajadores)
     window.loginWithStaffCredentials = async () => {
       const username = document.getElementById('staff-login-user').value.trim().toLowerCase();
       const password = document.getElementById('staff-login-pass').value;
@@ -1864,7 +1840,6 @@ void loop() {
       btn.textContent = 'Verificando...';
 
       try {
-        // Iniciar sesión anónima en Firebase si está habilitada (para cumplir request.auth != null)
         if (!auth.currentUser) {
           try { await signInAnonymously(auth); } catch (_) {}
         }
@@ -1910,45 +1885,69 @@ void loop() {
       }
     };
 
-    function showAliasSetup(badgeText) {
-      document.getElementById('auth-screen').classList.remove('hidden');
+    // Crear primer usuario Administrador (Usuario + Clave)
+    window.openFirstAdminSetup = () => {
       document.getElementById('login-box').classList.add('hidden');
       document.getElementById('alias-setup-box').classList.remove('hidden');
-      document.getElementById('setup-badge').textContent = badgeText;
-      document.getElementById('setup-alias-input').value = state.user.displayName || '';
       lucide.createIcons();
-    }
+    };
 
-    window.saveInitialAlias = async () => {
-      const alias = document.getElementById('setup-alias-input').value.trim();
-      if (!alias) return showToast('Ingresa tu nombre o alias operativo', 'warn');
-      const email = state.user.email.toLowerCase();
-      const role = state.pendingRole || 'Administrador';
-      const profileData = { email, alias, role, active: true, createdAt: Date.now() };
-      await setDoc(doc(db, 'users', email), profileData, { merge: true });
-      state.profile = { type: 'admin_google', ...profileData };
+    window.cancelFirstAdminSetup = () => {
+      document.getElementById('alias-setup-box').classList.add('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
+    };
+
+    window.saveFirstAdminAccount = async () => {
+      const username = document.getElementById('first-admin-user').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      const alias = document.getElementById('first-admin-alias').value.trim();
+      const password = document.getElementById('first-admin-pass').value;
+      if (!username || username.length < 3) return showToast('El usuario debe tener al menos 3 caracteres', 'warn');
+      if (!alias) return showToast('Ingresa el nombre o alias', 'warn');
+      if (!password || password.length < 4) return showToast('La contraseña debe tener al menos 4 caracteres', 'warn');
+
+      if (!auth.currentUser) {
+        try { await signInAnonymously(auth); } catch (_) {}
+      }
+
+      const passwordHash = await hashPassword(password);
+      await setDoc(doc(db, 'staffUsers', username), {
+        username,
+        passwordHash,
+        alias,
+        role: 'Administrador',
+        location: 'Todos',
+        active: true,
+        createdAt: Date.now()
+      });
+
+      localStorage.setItem('hsv_staff_session', JSON.stringify({ username, passwordHash }));
+      state.profile = { type: 'staff', username, alias, role: 'Administrador', location: 'Todos' };
+      await logAudit('Sistema', `Creó usuario Administrador inicial (${username})`);
       bootAppShell();
     };
 
+    // Vincular Google SOLO para sincronización en la nube (NO cierra sesión ni da acceso)
     window.loginWithGoogle = async () => {
       try {
-        localStorage.removeItem('hsv_staff_session');
         const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
+        const res = await signInWithPopup(auth, provider);
+        state.user = res.user;
+        updateCloudSyncBadge(res.user);
+        showToast(`Nube vinculada con ${res.user.email}. Ahora ingresa con tu usuario y clave.`);
       } catch (e) {
-        showToast('Error al iniciar sesión: ' + e.message, 'error');
+        showToast('Error al vincular Google: ' + e.message, 'error');
       }
     };
 
+    // Cerrar sesión del usuario (mantiene vinculada la nube de Google para el siguiente turno)
     window.logoutUser = async () => {
       localStorage.removeItem('hsv_staff_session');
       state.profile = null;
-      await signOut(auth);
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
       document.getElementById('login-box').classList.remove('hidden');
       document.getElementById('alias-setup-box').classList.add('hidden');
-      document.getElementById('denied-box').classList.add('hidden');
+      updateCloudSyncBadge(auth.currentUser);
       lucide.createIcons();
     };
 
