@@ -719,18 +719,27 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Bar y Restaurante (POS)</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Venta directa o carga a cabañas con descuento automático de inventario y recetas</p>
+              <p class="text-xs sm:text-sm text-slate-500">Venta directa, carga a cabañas o cuentas prepago con lista por cliente</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="openPrepaidTabsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-sand-100 text-slate-800 text-xs font-bold shadow-sm">
-                <i data-lucide="wallet-cards" class="w-4 h-4 text-forest-700"></i> Cuentas Prepago (<span id="pos-prepaid-count">0</span>)
-              </button>
               <button onclick="openProductModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-forest-950 text-xs font-bold shadow-sm">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i> Nuevo Producto / Plato
               </button>
             </div>
           </div>
 
+          <!-- Sub-pestañas del POS: Venta vs Cuentas Prepago por Cliente -->
+          <div class="flex flex-wrap gap-2 border-b border-sand-200 pb-3">
+            <button id="pos-subtab-btn-sale" onclick="switchPosSubTab('sale')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-forest-800 text-white shadow-sm transition">
+              <i data-lucide="shopping-cart" class="w-4 h-4"></i> Punto de Venta (POS)
+            </button>
+            <button id="pos-subtab-btn-prepaid" onclick="switchPosSubTab('prepaid')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sand-100 shadow-sm transition">
+              <i data-lucide="wallet-cards" class="w-4 h-4 text-forest-700"></i> Cuentas Prepago por Cliente (<span id="pos-prepaid-count">0</span>)
+            </button>
+          </div>
+
+          <!-- SUB-PESTAÑA 1: PUNTO DE VENTA (POS) -->
+          <div id="pos-subtab-sale" class="space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Catálogo visual con fotos de productos -->
             <div class="lg:col-span-2 space-y-4">
@@ -815,6 +824,34 @@
               <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i> Comandas en Vivo (Bar / Cocina)
             </h3>
             <div id="live-orders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+          </div>
+
+          <!-- SUB-PESTAÑA 2: CUENTAS PREPAGO — LISTA DIRECTA POR CLIENTE -->
+          <div id="pos-subtab-prepaid" class="hidden space-y-5">
+            <!-- Formulario rápido para abrir nueva cuenta -->
+            <div class="bg-white rounded-2xl border border-sand-200 p-4 shadow-sm space-y-3 text-xs">
+              <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4 text-forest-700"></i> Abrir Nueva Cuenta Prepago / Saldo a Favor
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <input type="text" id="prepaid-tab-name" placeholder="Nombre del cliente *" class="bg-sand-50 border border-slate-300 rounded-xl px-3 py-2" />
+                <input type="tel" id="prepaid-tab-phone" placeholder="Teléfono / WhatsApp" class="bg-sand-50 border border-slate-300 rounded-xl px-3 py-2" />
+                <input type="number" id="prepaid-tab-deposit" min="0.01" step="0.01" placeholder="Monto dejado $" class="bg-sand-50 border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+                <select id="prepaid-tab-method" class="bg-sand-50 border border-slate-300 rounded-xl px-2.5 py-2">
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Tarjeta">Tarjeta</option>
+                </select>
+                <button onclick="createPrepaidTabFromSubTab()" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold">+ Crear Cuenta</button>
+              </div>
+            </div>
+
+            <!-- Pestañas / Botones por cada cliente con cuenta abierta -->
+            <div class="space-y-3">
+              <div id="prepaid-client-pills" class="flex flex-wrap gap-2"></div>
+              <div id="prepaid-client-detail-panel" class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm text-xs"></div>
+            </div>
           </div>
         </section>
 
@@ -3961,10 +3998,72 @@ void loop() {
     };
 
 
-    window.openPrepaidTabsModal = () => {
+    window.switchPosSubTab = (sub) => {
+      const saleDiv = document.getElementById('pos-subtab-sale');
+      const prepDiv = document.getElementById('pos-subtab-prepaid');
+      const btnSale = document.getElementById('pos-subtab-btn-sale');
+      const btnPrep = document.getElementById('pos-subtab-btn-prepaid');
+      if (!saleDiv || !prepDiv) return;
+      const isPrep = sub === 'prepaid';
+      saleDiv.classList.toggle('hidden', isPrep);
+      prepDiv.classList.toggle('hidden', !isPrep);
+      btnSale.className = !isPrep
+        ? 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-forest-800 text-white shadow-sm transition'
+        : 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sand-100 shadow-sm transition';
+      btnPrep.className = isPrep
+        ? 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-forest-800 text-white shadow-sm transition'
+        : 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sand-100 shadow-sm transition';
+      if (isPrep) renderPrepaidTabsUI();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.selectPrepaidClientTab = (tabId) => {
+      state.selectedPrepaidTabId = tabId;
       renderPrepaidTabsUI();
-      document.getElementById('modal-prepaid-tabs').classList.remove('hidden');
-      lucide.createIcons();
+    };
+
+    window.chargeToPrepaidClient = (tabId) => {
+      switchPosSubTab('sale');
+      const targetSel = document.getElementById('pos-target-select');
+      if (targetSel) {
+        targetSel.value = 'prepago';
+        togglePosTargetInput();
+      }
+      const prepSel = document.getElementById('pos-prepaid-select');
+      if (prepSel) prepSel.value = tabId;
+      showToast('Cliente seleccionado. Agrega productos al carrito y confirma.');
+    };
+
+    window.createPrepaidTabFromSubTab = async () => {
+      const clientName = document.getElementById('prepaid-tab-name').value.trim();
+      const clientPhone = document.getElementById('prepaid-tab-phone').value.trim();
+      const deposit = Number(document.getElementById('prepaid-tab-deposit').value);
+      const method = document.getElementById('prepaid-tab-method').value;
+      if (!clientName || !deposit || deposit <= 0) return showToast('Ingresa nombre del cliente y monto dejado', 'warn');
+
+      const docRef = await addDoc(collection(db, 'prepaidTabs'), {
+        clientName, clientPhone, deposit, spent: 0, balance: deposit, method, items: [],
+        status: 'abierta', dateStr: todayStr(), location: getActiveLocation(),
+        createdAt: Date.now(), createdBy: state.profile.alias, byUsername: state.profile.username || ''
+      });
+      await addDoc(collection(db, 'orders'), {
+        dateStr: todayStr(), timeStr: nowTimeStr(), targetType: 'prepago_abono',
+        targetLabel: `Abono Prepago: ${clientName}`,
+        items: [{ name: 'Abono / Saldo a favor', qty: 1, price: deposit }],
+        total: deposit, status: 'entregado', paid: true, paymentMethod: method,
+        location: getActiveLocation(), createdAt: Date.now(),
+        createdBy: state.profile.alias, byUsername: state.profile.username || ''
+      });
+      await logAudit('Bar / POS', `Abrió cuenta prepago de ${clientName} por $${fmtMoney(deposit)} (${method})`);
+      document.getElementById('prepaid-tab-name').value = '';
+      document.getElementById('prepaid-tab-phone').value = '';
+      document.getElementById('prepaid-tab-deposit').value = '';
+      state.selectedPrepaidTabId = docRef.id;
+      showToast('Cuenta prepago creada');
+    };
+
+    window.openPrepaidTabsModal = () => {
+      switchPosSubTab('prepaid');
     };
 
     window.createPrepaidTab = async () => {
@@ -4069,35 +4168,112 @@ void loop() {
       const cntEl = document.getElementById('pos-prepaid-count');
       if (cntEl) cntEl.textContent = openTabs.length;
 
+      // Renderizar sub-pestañas (pills) y detalle directo por cliente
+      const pillsEl = document.getElementById('prepaid-client-pills');
+      const panelEl = document.getElementById('prepaid-client-detail-panel');
+      if (pillsEl && panelEl) {
+        if (!openTabs.length) {
+          pillsEl.innerHTML = '';
+          panelEl.innerHTML = `<p class="text-center text-slate-400 py-8">No hay clientes con cuenta prepago abierta. Usa el formulario de arriba para crear la primera cuenta.</p>`;
+        } else {
+          if (!state.selectedPrepaidTabId || !openTabs.some(t => t.id === state.selectedPrepaidTabId)) {
+            state.selectedPrepaidTabId = openTabs[0].id;
+          }
+          pillsEl.innerHTML = openTabs.map(t => {
+            const active = t.id === state.selectedPrepaidTabId;
+            const bal = Number(t.balance || 0);
+            const balTxt = bal < 0 ? `Debe $${fmtMoney(Math.abs(bal))}` : `$${fmtMoney(bal)}`;
+            return `
+              <button onclick="selectPrepaidClientTab('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 ${active ? 'bg-forest-800 text-white border-forest-800 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-sand-100'}">
+                <span>👤 ${t.clientName}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] ${active ? 'bg-amber-400 text-forest-950' : (bal < 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800')}">${balTxt}</span>
+              </button>
+            `;
+          }).join('');
+
+          const cur = openTabs.find(t => t.id === state.selectedPrepaidTabId) || openTabs[0];
+          const bal = Number(cur.balance || 0);
+          const balColor = bal < 0 ? 'text-rose-700' : (bal < 5 ? 'text-amber-700' : 'text-emerald-700');
+          const rowsHtml = (cur.items || []).length
+            ? cur.items.map((i, idx) => `
+                <tr class="border-t border-slate-100 hover:bg-sand-50/70">
+                  <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+                  <td class="py-2.5 px-3 text-slate-500">${i.date || ''} ${i.time || ''}</td>
+                  <td class="py-2.5 px-3 font-bold">${i.qty}</td>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800">${i.name}</td>
+                  <td class="py-2.5 px-3 text-right">$${fmtMoney(i.price)}</td>
+                  <td class="py-2.5 px-3 text-right font-bold text-slate-900">$${fmtMoney(i.total)}</td>
+                </tr>
+              `).join('')
+            : `<tr><td colspan="6" class="py-8 text-center text-slate-400 italic">Este cliente aún no ha realizado consumos.</td></tr>`;
+
+          panelEl.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900">👤 ${cur.clientName}</h3>
+                  <p class="text-xs text-slate-500">${cur.clientPhone ? `Tel / WhatsApp: ${cur.clientPhone} · ` : ''}Abierta: ${cur.dateStr || todayStr()} (${cur.method || 'Efectivo'})</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="chargeToPrepaidClient('${cur.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-forest-950 font-bold">+ Cargar Consumo en POS</button>
+                  <button onclick="topUpPrepaidTab('${cur.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+ Recargar Saldo</button>
+                  <button onclick="printPrepaidTabTicket('${cur.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Ticket / WhatsApp</button>
+                  <button onclick="closePrepaidTab('${cur.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Cerrar Cuenta</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200">
+                  <span class="text-[11px] text-slate-500 block">Total Dejado / Recargado</span>
+                  <strong class="text-lg text-slate-900">$${fmtMoney(cur.deposit)}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200">
+                  <span class="text-[11px] text-slate-500 block">Total Consumido</span>
+                  <strong class="text-lg text-slate-900">$${fmtMoney(cur.spent)}</strong>
+                </div>
+                <div class="p-3.5 rounded-xl ${bal < 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} border">
+                  <span class="text-[11px] text-slate-600 block">${bal < 0 ? 'Pendiente por Cobrar' : 'Saldo Disponible'}</span>
+                  <strong class="text-lg font-extrabold ${balColor}">$${fmtMoney(Math.abs(bal))}</strong>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-bold text-slate-800 mb-2">Lista de Consumos de ${cur.clientName}</h4>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-sand-100 text-slate-600 uppercase text-[10px]">
+                      <tr>
+                        <th class="py-2.5 px-3">#</th>
+                        <th class="py-2.5 px-3">Fecha / Hora</th>
+                        <th class="py-2.5 px-3">Cant.</th>
+                        <th class="py-2.5 px-3">Producto / Consumo</th>
+                        <th class="py-2.5 px-3 text-right">P. Unit.</th>
+                        <th class="py-2.5 px-3 text-right">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rowsHtml}
+                    </tbody>
+                    <tfoot class="bg-sand-50 border-t border-slate-200 font-extrabold text-slate-900">
+                      <tr>
+                        <td colspan="5" class="py-2.5 px-3 text-right">TOTAL CONSUMIDO:</td>
+                        <td class="py-2.5 px-3 text-right">$${fmtMoney(cur.spent)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
       const listEl = document.getElementById('prepaid-tabs-list');
       if (!listEl) return;
-
       listEl.innerHTML = openTabs.length ? openTabs.map(t => {
         const bal = Number(t.balance || 0);
         const balColor = bal < 0 ? 'text-rose-700' : (bal < 5 ? 'text-amber-700' : 'text-emerald-700');
-        const itemsHtml = (t.items || []).length
-          ? `<div class="bg-sand-50 rounded-xl p-2.5 space-y-1 border border-sand-200">${t.items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name} <span class="text-[10px] text-slate-400">${i.time || ''}</span></span><strong>$${fmtMoney(i.total)}</strong></div>`).join('')}</div>`
-          : `<p class="text-[11px] text-slate-400 italic">Aún no ha realizado consumos.</p>`;
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-sm text-slate-900">👤 ${t.clientName} <span class="text-xs font-normal text-slate-500">${t.clientPhone || ''}</span></h4>
-                <p class="text-[11px] text-slate-500">Dejó: <strong>$${fmtMoney(t.deposit)}</strong> | Consumido: <strong>$${fmtMoney(t.spent)}</strong></p>
-              </div>
-              <div class="text-right">
-                <span class="text-[10px] uppercase text-slate-400 block">${bal < 0 ? 'Pendiente por cobrar' : 'Saldo disponible'}</span>
-                <strong class="text-base font-extrabold ${balColor}">$${fmtMoney(Math.abs(bal))}</strong>
-              </div>
-            </div>
-            ${itemsHtml}
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button onclick="topUpPrepaidTab('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold">+ Recargar Saldo</button>
-              <button onclick="printPrepaidTabTicket('${t.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">Ticket / WhatsApp</button>
-              <button onclick="closePrepaidTab('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Cerrar Cuenta</button>
-            </div>
-          </div>
-        `;
+        return `<div class="bg-white rounded-2xl border border-slate-200 p-4 flex justify-between items-center"><strong>${t.clientName}</strong><strong class="${balColor}">$${fmtMoney(Math.abs(bal))}</strong></div>`;
       }).join('') : `<p class="text-center text-slate-400 py-6">No hay cuentas prepago abiertas.</p>`;
     }
 
