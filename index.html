@@ -3740,6 +3740,33 @@ void loop() {
       closeModal('modal-product');
     };
 
+    window.deleteInventoryItem = async (prodId) => {
+      const p = state.inventory.find(x => x.id === prodId);
+      if (!p) return;
+
+      // Verificar si alguna receta usa este producto/insumo
+      const usedInRecipes = state.inventory
+        .filter(item => item.saleType === 'receta' && Array.isArray(item.recipe) && item.recipe.some(r => r.ingredientId === prodId))
+        .map(item => item.name);
+
+      const warnRecipes = usedInRecipes.length
+        ? `\n\n⚠️ Atención: este ítem figura en la receta de: ${usedInRecipes.join(', ')}.`
+        : '';
+
+      if (!confirm(`¿Seguro que deseas eliminar "${p.name}" del inventario?${warnRecipes}`)) return;
+
+      try {
+        await deleteDoc(doc(db, 'inventory', prodId));
+        state.posCart = state.posCart.filter(item => item.productId !== prodId);
+        renderPosCart();
+        await logAudit('Inventario', `Eliminó producto/insumo: ${p.name} (${prodId})`);
+        showToast(`"${p.name}" eliminado del inventario`);
+      } catch (e) {
+        console.error('Error al eliminar producto:', e);
+        showToast('No se pudo eliminar: ' + e.message, 'error');
+      }
+    };
+
     function getProductAvailableStock(prod) {
       if (prod.saleType === 'receta' && Array.isArray(prod.recipe) && prod.recipe.length > 0) {
         let maxUnits = Infinity;
@@ -3774,8 +3801,9 @@ void loop() {
             <td class="p-3 font-bold ${low ? 'text-rose-600' : 'text-slate-800'}">${p.saleType === 'receta' ? `${getProductAvailableStock(p)} disp. (receta)` : `${p.stock} ${p.unit}`}</td>
             <td class="p-3">$${fmtMoney(p.cost)}</td>
             <td class="p-3 font-bold text-forest-800">$${fmtMoney(p.salePrice)}</td>
-            <td class="p-3 text-right">
+            <td class="p-3 text-right space-x-1">
               <button onclick="openProductModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sand-200 hover:bg-sand-300 font-semibold">Editar</button>
+              <button onclick="deleteInventoryItem('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold">Eliminar</button>
             </td>
           </tr>
         `;
