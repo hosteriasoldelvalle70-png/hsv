@@ -101,9 +101,14 @@
             <p class="text-xs text-forest-200">Catálogo de Cabañas y Reservas en Línea</p>
           </div>
         </div>
-        <a href="?" class="text-xs bg-forest-800 hover:bg-forest-700 text-forest-100 px-3 py-2 rounded-lg border border-forest-700 transition">
-          Acceso Personal
-        </a>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openGroupBookingModal()" class="text-xs bg-amber-500 hover:bg-amber-600 text-forest-950 font-bold px-3.5 py-2 rounded-lg shadow transition">
+            Reservas Grupales
+          </button>
+          <a href="?" class="text-xs bg-forest-800 hover:bg-forest-700 text-forest-100 px-3 py-2 rounded-lg border border-forest-700 transition">
+            Acceso Personal
+          </a>
+        </div>
       </div>
     </header>
 
@@ -129,6 +134,52 @@
       </div>
 
       <div id="pub-cabins-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Sección Pública de Piscina -->
+      <section id="pub-pool-section" class="bg-white rounded-2xl p-6 border border-sand-200 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-sand-200 pb-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 mb-2">
+              <i data-lucide="waves" class="w-3.5 h-3.5"></i> Área Húmeda & Recreación
+            </span>
+            <h3 class="text-xl font-bold text-slate-900">Piscina y Zonas de Descanso</h3>
+            <p id="pub-pool-desc" class="text-sm text-slate-600 mt-1">Disfruta de nuestra piscina temperada y áreas verdes en familia.</p>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-2.5 text-xs text-sky-950 shrink-0">
+            <p class="font-bold">Horario</p>
+            <p id="pub-pool-schedule" class="mt-0.5">09:00 a 19:00</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200">
+            <span class="text-slate-500 block">Adultos</span>
+            <strong id="pub-pool-rate-adult" class="text-lg text-slate-900">$5.00</strong>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200">
+            <span class="text-slate-500 block">Niños</span>
+            <strong id="pub-pool-rate-child" class="text-lg text-slate-900">$3.00</strong>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200">
+            <span class="text-slate-500 block">Tercera Edad</span>
+            <strong id="pub-pool-rate-senior" class="text-lg text-slate-900">$2.50</strong>
+          </div>
+        </div>
+
+        <div id="pub-pool-gallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        <pre id="pub-pool-rules" class="whitespace-pre-wrap font-sans text-xs text-slate-600 bg-sand-50 p-4 rounded-xl border border-sand-200 leading-relaxed"></pre>
+      </section>
+
+      <!-- Banner Reservas Grupales -->
+      <div class="bg-forest-900 text-white rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold text-amber-300">¿Planificas un evento, paseo empresarial o familia grande?</h3>
+          <p class="text-xs sm:text-sm text-forest-100 mt-1">Solicita una cotización o reserva grupal con atención personalizada.</p>
+        </div>
+        <button type="button" onclick="openGroupBookingModal()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-forest-950 text-xs font-extrabold shadow shrink-0">
+          Reservas Grupales
+        </button>
+      </div>
 
       <div class="bg-white rounded-2xl p-6 border border-sand-200 shadow-sm space-y-2">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -462,6 +513,14 @@
             <div id="cabins-web-requests-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
+          <!-- Solicitudes de Reservas Grupales Pendientes -->
+          <div id="cabins-group-requests-section" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-sky-950 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-sky-700"></i> Solicitudes de Reservas Grupales Pendientes
+            </h3>
+            <div id="cabins-group-requests-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
           <!-- Grid de tarjetas de cabañas -->
           <div id="cabins-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
 
@@ -518,6 +577,9 @@
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="openPoolRatesModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold hover:bg-sand-100">
                 <i data-lucide="settings-2" class="w-4 h-4 text-forest-700"></i> Tarifas Piscina
+              </button>
+              <button onclick="openPoolPublicConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm">
+                <i data-lucide="images" class="w-4 h-4"></i> Vista Pública Piscina
               </button>
               <button onclick="openEsp32CodeModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">
                 <i data-lucide="cpu" class="w-4 h-4 text-amber-400"></i> Código ESP32
@@ -660,6 +722,9 @@
               <p class="text-xs sm:text-sm text-slate-500">Venta directa o carga a cabañas con descuento automático de inventario y recetas</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="openPrepaidTabsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-sand-100 text-slate-800 text-xs font-bold shadow-sm">
+                <i data-lucide="wallet-cards" class="w-4 h-4 text-forest-700"></i> Cuentas Prepago (<span id="pos-prepaid-count">0</span>)
+              </button>
               <button onclick="openProductModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-forest-950 text-xs font-bold shadow-sm">
                 <i data-lucide="plus-circle" class="w-4 h-4"></i> Nuevo Producto / Plato
               </button>
@@ -704,9 +769,20 @@
                     <option value="mostrador">Venta Directa (Mostrador / Piscina)</option>
                     <option value="mesa">Mesa Restaurante / Bar</option>
                     <option value="cabana">Cargar a Cabaña Ocupada</option>
+                    <option value="prepago">Cuenta Prepago / Saldo a Favor</option>
                   </select>
                   <input type="text" id="pos-mesa-input" placeholder="Número de mesa (ej. Mesa 4)" class="hidden w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5" />
                   <select id="pos-cabin-select" class="hidden w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+                  <select id="pos-prepaid-select" class="hidden w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+                  <div id="pos-client-box" class="space-y-1.5 pt-1 border-t border-sand-200">
+                    <div class="flex items-center justify-between gap-1">
+                      <label class="text-[10px] font-bold text-slate-600">Cliente (opcional / historial)</label>
+                      <button type="button" onclick="openClientModal()" class="text-[10px] font-bold text-forest-800 hover:underline">+ Nuevo</button>
+                    </div>
+                    <select id="pos-client-select" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                      <option value="">Consumidor final / Sin asignar</option>
+                    </select>
+                  </div>
                 </div>
 
                 <!-- Items del carrito -->
@@ -1617,6 +1693,138 @@ void loop() {
     </div>
   </div>
 
+
+  <!-- MODAL 16: CUENTAS PREPAGO / CONSUMOS DE RESTAURANTE -->
+  <div id="modal-prepaid-tabs" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900">Cuentas Prepago / Consumos en Curso</h3>
+          <p class="text-xs text-slate-500">Clientes que dejaron un saldo a favor y van descontando consumos</p>
+        </div>
+        <button onclick="closeModal('modal-prepaid-tabs')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Abrir nueva cuenta prepago -->
+      <div class="bg-sand-50 border border-sand-200 rounded-2xl p-4 space-y-3 text-xs">
+        <span class="font-bold text-slate-800 block">Abrir Nueva Cuenta Prepago</span>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input type="text" id="prepaid-client-name" placeholder="Nombre del cliente *" class="bg-white border border-slate-300 rounded-xl px-3 py-2" />
+          <input type="tel" id="prepaid-client-phone" placeholder="Teléfono / WhatsApp" class="bg-white border border-slate-300 rounded-xl px-3 py-2" />
+          <input type="number" id="prepaid-deposit" min="0.01" step="0.01" placeholder="Monto dejado $" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+          <select id="prepaid-method" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="Tarjeta">Tarjeta</option>
+          </select>
+        </div>
+        <button onclick="createPrepaidTab()" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold">Crear Cuenta y Registrar Abono</button>
+      </div>
+
+      <!-- Lista de cuentas activas -->
+      <div id="prepaid-tabs-list" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 16: CONFIGURAR VISTA PÚBLICA DE PISCINA -->
+  <div id="modal-pool-public-config" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Configurar Piscina para Vista Pública (?vista=cabanas)</h3>
+        <button onclick="closeModal('modal-pool-public-config')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">Descripción Pública de la Piscina</label>
+          <input type="text" id="pool-pub-desc-input" placeholder="Ej. Piscina temperada, tobogán, áreas verdes y zona BBQ" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Horario Visible</label>
+          <input type="text" id="pool-pub-schedule-input" placeholder="Ej. 09:00 a 19:00 todos los días" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-slate-700 mb-1">Reglas / Notas para Visitantes</label>
+          <textarea id="pool-pub-rules-input" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-800">Fotos de la Piscina (máx. 6, compresión automática)</span>
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-700 text-white font-semibold hover:bg-sky-800">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Subir Fotos
+            <input type="file" accept="image/*" multiple onchange="handlePoolPublicPhotosUpload(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <input type="url" id="pool-pub-photo-url-input" placeholder="O pega aquí el enlace URL de una foto..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5" />
+          <button type="button" onclick="addPoolPublicPhotoUrl()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 font-semibold text-slate-800">Añadir URL</button>
+        </div>
+        <div id="pool-pub-photos-preview" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1"></div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-pool-public-config')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="savePoolPublicConfig()" class="px-5 py-2 rounded-xl bg-forest-800 text-white text-xs font-bold">Guardar Vista Pública</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 17: SOLICITUD DE RESERVA GRUPAL -->
+  <div id="modal-group-booking" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Solicitar Reserva Grupal</h3>
+        <button onclick="closeModal('modal-group-booking')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tipo de Grupo / Evento</label>
+            <select id="grp-book-type" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+              <option value="Familia / Paseo">Familia / Paseo</option>
+              <option value="Empresa / Retiro">Empresa / Retiro</option>
+              <option value="Delegación / Colegios">Delegación / Colegios</option>
+              <option value="Evento Social">Evento Social</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Personas Estimadas *</label>
+            <input type="number" id="grp-book-guests" min="6" value="15" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Fecha Entrada *</label>
+            <input type="date" id="grp-book-in" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Fecha Salida *</label>
+            <input type="date" id="grp-book-out" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nombre / Organización *</label>
+            <input type="text" id="grp-book-name" placeholder="Ej. Empresa Andina" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Teléfono / WhatsApp *</label>
+            <input type="tel" id="grp-book-phone" placeholder="0991234567" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Cabañas / Servicios Requeridos</label>
+          <textarea id="grp-book-notes" rows="2" placeholder="Ej. 4 cabañas, alimentación completa, uso de piscina..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-group-booking')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button onclick="submitGroupBooking()" class="px-5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold">Enviar Solicitud Grupal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICACIONES -->
   <div id="toast-container" class="fixed bottom-16 lg:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -1691,6 +1899,7 @@ void loop() {
       poolEntries: [],
       inventory: [],
       orders: [],
+      prepaidTabs: [],
       cashShifts: [],
       auditLogs: [],
       usersList: [],
@@ -1706,6 +1915,11 @@ void loop() {
         poolAdult: 5.00,
         poolChild: 3.00,
         poolSenior: 2.50,
+        poolPublicDesc: 'Disfruta de nuestra piscina temperada y áreas verdes en familia.',
+        poolPublicSchedule: '09:00 a 19:00',
+        poolPublicRules: 'Uso obligatorio de traje de baño. Menores de edad siempre supervisados por un adulto.',
+        poolPublicPhotos: [],
+        poolPublicCover: 0,
         termsAndConditions: `1. Check-in: 14:00 | Check-out: 12:00. Salidas tardías generan cargo por hora extra.
 2. El abono/anticipo confirma la reserva y no es reembolsable en caso de no presentación.
 3. El saldo pendiente se cancela al momento de ingresar a la cabaña.
@@ -1727,6 +1941,9 @@ void loop() {
       esp32Writer: null,
       esp32AllowedTotal: 0,
       esp32PassedCount: 0,
+      groupRequests: [],
+      poolPublicPhotos: [],
+      poolPublicCover: 0,
       listenersStarted: false
     };
 
@@ -1829,6 +2046,7 @@ void loop() {
           Object.assign(state.settings, snap.data());
         }
         renderPublicTerms();
+        renderPublicPoolShowcase();
       });
       onSnapshot(collection(db, 'reservations'), (snap) => {
         state.reservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2085,6 +2303,11 @@ void loop() {
         renderWebRequests();
       });
 
+      onSnapshot(collection(db, 'groupRequests'), (snap) => {
+        state.groupRequests = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.status === 'pendiente');
+        renderGroupRequests();
+      });
+
       onSnapshot(collection(db, 'clients'), (snap) => {
         state.clients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderClientsTable();
@@ -2109,6 +2332,12 @@ void loop() {
         renderLiveOrders();
         renderDashboard();
         renderReports();
+      });
+
+      onSnapshot(collection(db, 'prepaidTabs'), (snap) => {
+        state.prepaidTabs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderPrepaidTabsUI();
+        renderPosCatalog();
       });
 
       onSnapshot(collection(db, 'cashShifts'), (snap) => {
@@ -2774,6 +3003,161 @@ void loop() {
       if (d2) d2.textContent = txt;
     }
 
+    function renderPublicPoolShowcase() {
+      const descEl = document.getElementById('pub-pool-desc');
+      const schedEl = document.getElementById('pub-pool-schedule');
+      const rulesEl = document.getElementById('pub-pool-rules');
+      const galEl = document.getElementById('pub-pool-gallery');
+      if (!descEl) return;
+
+      descEl.textContent = state.settings.poolPublicDesc || 'Disfruta de nuestra piscina temperada y áreas verdes en familia.';
+      schedEl.textContent = state.settings.poolPublicSchedule || '09:00 a 19:00';
+      rulesEl.textContent = state.settings.poolPublicRules || '';
+
+      const aEl = document.getElementById('pub-pool-rate-adult');
+      const cEl = document.getElementById('pub-pool-rate-child');
+      const sEl = document.getElementById('pub-pool-rate-senior');
+      if (aEl) aEl.textContent = `$${fmtMoney(state.settings.poolAdult)}`;
+      if (cEl) cEl.textContent = `$${fmtMoney(state.settings.poolChild)}`;
+      if (sEl) sEl.textContent = `$${fmtMoney(state.settings.poolSenior)}`;
+
+      const photos = Array.isArray(state.settings.poolPublicPhotos) ? state.settings.poolPublicPhotos : [];
+      if (galEl) {
+        galEl.innerHTML = photos.length
+          ? photos.map((src, i) => `
+              <div class="rounded-xl overflow-hidden border ${i === (state.settings.poolPublicCover || 0) ? 'border-sky-500 ring-2 ring-sky-200' : 'border-sand-200'} aspect-video bg-sand-100">
+                <img src="${src}" class="w-full h-full object-cover" />
+              </div>
+            `).join('')
+          : `<p class="col-span-full text-xs text-slate-400">Fotos de piscina por publicar desde el panel administrativo.</p>`;
+      }
+    }
+
+    window.openPoolPublicConfigModal = () => {
+      document.getElementById('pool-pub-desc-input').value = state.settings.poolPublicDesc || '';
+      document.getElementById('pool-pub-schedule-input').value = state.settings.poolPublicSchedule || '09:00 a 19:00';
+      document.getElementById('pool-pub-rules-input').value = state.settings.poolPublicRules || '';
+      state.poolPublicPhotos = Array.isArray(state.settings.poolPublicPhotos) ? [...state.settings.poolPublicPhotos] : [];
+      state.poolPublicCover = state.settings.poolPublicCover || 0;
+      renderPoolPublicPhotosPreview();
+      document.getElementById('modal-pool-public-config').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.handlePoolPublicPhotosUpload = async (ev) => {
+      const files = Array.from(ev.target.files || []);
+      for (const f of files) {
+        if (state.poolPublicPhotos.length >= 6) { showToast('Máximo 6 fotos para piscina', 'warn'); break; }
+        state.poolPublicPhotos.push(await compressImageFile(f, 640, 0.72));
+      }
+      renderPoolPublicPhotosPreview();
+    };
+
+    window.addPoolPublicPhotoUrl = () => {
+      const inp = document.getElementById('pool-pub-photo-url-input');
+      const url = inp.value.trim();
+      if (!url) return;
+      if (state.poolPublicPhotos.length >= 6) return showToast('Máximo 6 fotos para piscina', 'warn');
+      state.poolPublicPhotos.push(url);
+      inp.value = '';
+      renderPoolPublicPhotosPreview();
+    };
+
+    window.setPoolPublicCover = (idx) => { state.poolPublicCover = idx; renderPoolPublicPhotosPreview(); };
+    window.removePoolPublicPhoto = (idx) => {
+      state.poolPublicPhotos.splice(idx, 1);
+      if (state.poolPublicCover >= state.poolPublicPhotos.length) state.poolPublicCover = 0;
+      renderPoolPublicPhotosPreview();
+    };
+
+    function renderPoolPublicPhotosPreview() {
+      const box = document.getElementById('pool-pub-photos-preview');
+      if (!box) return;
+      box.innerHTML = state.poolPublicPhotos.map((src, idx) => `
+        <div class="relative rounded-xl overflow-hidden border-2 ${idx === state.poolPublicCover ? 'border-sky-500' : 'border-slate-200'} aspect-square bg-white">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <div class="absolute inset-x-0 bottom-0 bg-black/65 text-white text-[9px] px-1 py-0.5 flex justify-between items-center">
+            <button type="button" onclick="setPoolPublicCover(${idx})">${idx === state.poolPublicCover ? '★ Portada' : 'Portada'}</button>
+            <button type="button" onclick="removePoolPublicPhoto(${idx})" class="text-rose-300 font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.savePoolPublicConfig = async () => {
+      const payload = {
+        poolPublicDesc: document.getElementById('pool-pub-desc-input').value.trim(),
+        poolPublicSchedule: document.getElementById('pool-pub-schedule-input').value.trim(),
+        poolPublicRules: document.getElementById('pool-pub-rules-input').value.trim(),
+        poolPublicPhotos: state.poolPublicPhotos,
+        poolPublicCover: state.poolPublicCover
+      };
+      Object.assign(state.settings, payload);
+      await setDoc(doc(db, 'settings', 'general'), payload, { merge: true });
+      await logAudit('Piscina', 'Actualizó contenido público de piscina');
+      showToast('Vista pública de piscina guardada');
+      closeModal('modal-pool-public-config');
+    };
+
+    window.openGroupBookingModal = () => {
+      document.getElementById('grp-book-in').value = document.getElementById('pub-filter-in')?.value || todayStr();
+      document.getElementById('grp-book-out').value = document.getElementById('pub-filter-out')?.value || '';
+      document.getElementById('modal-group-booking').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.submitGroupBooking = async () => {
+      const name = document.getElementById('grp-book-name').value.trim();
+      const phone = document.getElementById('grp-book-phone').value.trim();
+      const checkIn = document.getElementById('grp-book-in').value;
+      const checkOut = document.getElementById('grp-book-out').value;
+      const guests = Number(document.getElementById('grp-book-guests').value) || 6;
+      const groupType = document.getElementById('grp-book-type').value;
+      const notes = document.getElementById('grp-book-notes').value.trim();
+      if (!name || !phone || !checkIn || !checkOut) return alert('Completa organización/nombre, teléfono y fechas.');
+
+      await addDoc(collection(db, 'groupRequests'), {
+        groupType, guests, checkIn, checkOut, clientName: name, clientPhone: phone, notes,
+        status: 'pendiente', createdAt: Date.now()
+      });
+      closeModal('modal-group-booking');
+      alert('¡Solicitud grupal enviada! Nuestro equipo te contactará por WhatsApp.');
+    };
+
+    function renderGroupRequests() {
+      const sec = document.getElementById('cabins-group-requests-section');
+      const list = document.getElementById('cabins-group-requests-list');
+      if (!sec || !list) return;
+      sec.classList.toggle('hidden', state.groupRequests.length === 0);
+      list.innerHTML = state.groupRequests.map(r => `
+        <div class="bg-white p-3.5 rounded-xl border border-sky-300 shadow-sm text-xs space-y-2">
+          <div class="flex justify-between font-bold text-slate-900">
+            <span>👥 ${r.groupType || 'Grupo'} (${r.guests} pers.)</span>
+            <span class="text-sky-700">${r.checkIn} → ${r.checkOut}</span>
+          </div>
+          <p class="text-slate-700"><strong>${r.clientName}</strong> — Tel: ${r.clientPhone}</p>
+          ${r.notes ? `<p class="text-slate-500">${r.notes}</p>` : ''}
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="approveGroupRequest('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-forest-800 text-white font-bold">Marcar Atendida</button>
+            <a target="_blank" href="https://wa.me/${(r.clientPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${r.clientName}, recibimos su solicitud de reserva grupal (${r.guests} pers., ${r.checkIn} al ${r.checkOut}) en Hostería Sol del Valle.`)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">WhatsApp</a>
+            <button onclick="rejectGroupRequest('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold">Rechazar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.approveGroupRequest = async (reqId) => {
+      const r = state.groupRequests.find(x => x.id === reqId);
+      await updateDoc(doc(db, 'groupRequests', reqId), { status: 'atendida' });
+      await logAudit('Cabañas', `Atendió solicitud grupal de ${r?.clientName || reqId}`);
+      showToast('Solicitud grupal marcada como atendida');
+    };
+
+    window.rejectGroupRequest = async (reqId) => {
+      await updateDoc(doc(db, 'groupRequests', reqId), { status: 'rechazada' });
+      showToast('Solicitud grupal rechazada');
+    };
+
     window.togglePublicBookingSubmit = () => {
       const chk = document.getElementById('pub-book-accept-terms');
       const btn = document.getElementById('btn-submit-pub-booking');
@@ -3387,6 +3771,14 @@ void loop() {
       cabSel.innerHTML = occupiedStays.length
         ? occupiedStays.map(s => `<option value="${s.id}">${s.cabinName} — ${s.clientName}</option>`).join('')
         : `<option value="">No hay cabañas ocupadas</option>`;
+      const prepSel = document.getElementById('pos-prepaid-select');
+      if (prepSel) {
+        const activeTabs = state.prepaidTabs.filter(t => t.status === 'abierta');
+        prepSel.innerHTML = activeTabs.length
+          ? activeTabs.map(t => `<option value="${t.id}">${t.clientName} (Saldo: $${fmtMoney(t.balance)})</option>`).join('')
+          : `<option value="">Sin cuentas prepago abiertas</option>`;
+      }
+      renderPosClientSelect();
 
       const sellable = state.inventory.filter(p =>
         p.saleType !== 'insumo' &&
@@ -3422,7 +3814,8 @@ void loop() {
       const val = document.getElementById('pos-target-select').value;
       document.getElementById('pos-mesa-input').classList.toggle('hidden', val !== 'mesa');
       document.getElementById('pos-cabin-select').classList.toggle('hidden', val !== 'cabana');
-      document.getElementById('pos-payment-row').classList.toggle('hidden', val === 'cabana');
+      document.getElementById('pos-prepaid-select').classList.toggle('hidden', val !== 'prepago');
+      document.getElementById('pos-payment-row').classList.toggle('hidden', val === 'cabana' || val === 'prepago');
     };
 
     window.addToPosCart = (prodId) => {
@@ -3485,6 +3878,11 @@ void loop() {
         const stay = state.reservations.find(r => r.id === reservationId);
         if (!stay) return showToast('Selecciona una cabaña ocupada', 'warn');
         targetLabel = stay.cabinName;
+      } else if (targetType === 'prepago') {
+        const tabId = document.getElementById('pos-prepaid-select').value;
+        const tab = state.prepaidTabs.find(t => t.id === tabId && t.status === 'abierta');
+        if (!tab) return showToast('Selecciona una cuenta prepago abierta', 'warn');
+        targetLabel = `Prepago: ${tab.clientName}`;
       }
 
       const total = state.posCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
@@ -3518,29 +3916,190 @@ void loop() {
         await updateDoc(doc(db, 'reservations', reservationId), { consumptions: newConsumptions });
       }
 
+      const selectedClientDoc = document.getElementById('pos-client-select')?.value || '';
+      const selectedClient = selectedClientDoc
+        ? state.clients.find(c => (c.docId || c.id) === selectedClientDoc)
+        : null;
+
       const orderData = {
         dateStr: todayStr(),
         timeStr: nowTimeStr(),
         targetType,
         targetLabel,
         reservationId,
+        clientDoc: selectedClient ? (selectedClient.docId || selectedClient.id) : '',
+        clientName: selectedClient ? (selectedClient.name || '') : '',
+        clientPhone: selectedClient ? (selectedClient.phone || '') : '',
         items: [...state.posCart],
         total,
         status: 'pendiente',
-        paid: targetType !== 'cabana',
-        paymentMethod: targetType !== 'cabana' ? payMethod : 'Cargo a Cabaña',
+        paid: targetType !== 'cabana' && targetType !== 'prepago',
+        paymentMethod: targetType === 'cabana' ? 'Cargo a Cabaña' : (targetType === 'prepago' ? 'Saldo Prepago' : payMethod),
         location: getActiveLocation(),
         createdAt: Date.now(),
         createdBy: state.profile.alias,
         byUsername: state.profile.username || ''
       };
 
+      if (targetType === 'prepago') {
+        const tabId = document.getElementById('pos-prepaid-select').value;
+        const tab = state.prepaidTabs.find(t => t.id === tabId);
+        const newItems = [
+          ...(tab.items || []),
+          ...state.posCart.map(i => ({ name: i.name, qty: i.qty, price: i.price, total: i.price * i.qty, date: todayStr(), time: nowTimeStr() }))
+        ];
+        const newSpent = Number(tab.spent || 0) + total;
+        const newBalance = Number(tab.deposit || 0) - newSpent;
+        await updateDoc(doc(db, 'prepaidTabs', tabId), { items: newItems, spent: newSpent, balance: newBalance });
+        if (newBalance < 0) showToast(`Saldo agotado. Cliente debe $${fmtMoney(Math.abs(newBalance))}`, 'warn');
+      }
       await addDoc(collection(db, 'orders'), orderData);
       await logAudit('Bar / POS', `Pedido $${fmtMoney(total)} (${targetLabel})`);
       showToast('Pedido enviado y stock actualizado');
       clearPosCart();
       showOrderTicket(orderData);
     };
+
+
+    window.openPrepaidTabsModal = () => {
+      renderPrepaidTabsUI();
+      document.getElementById('modal-prepaid-tabs').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.createPrepaidTab = async () => {
+      const clientName = document.getElementById('prepaid-client-name').value.trim();
+      const clientPhone = document.getElementById('prepaid-client-phone').value.trim();
+      const deposit = Number(document.getElementById('prepaid-deposit').value);
+      const method = document.getElementById('prepaid-method').value;
+      if (!clientName || !deposit || deposit <= 0) return showToast('Ingresa nombre del cliente y monto dejado', 'warn');
+
+      await addDoc(collection(db, 'prepaidTabs'), {
+        clientName,
+        clientPhone,
+        deposit,
+        spent: 0,
+        balance: deposit,
+        method,
+        items: [],
+        status: 'abierta',
+        dateStr: todayStr(),
+        location: getActiveLocation(),
+        createdAt: Date.now(),
+        createdBy: state.profile.alias,
+        byUsername: state.profile.username || ''
+      });
+      await addDoc(collection(db, 'orders'), {
+        dateStr: todayStr(),
+        timeStr: nowTimeStr(),
+        targetType: 'prepago_abono',
+        targetLabel: `Abono Prepago: ${clientName}`,
+        items: [{ name: 'Abono / Saldo a favor', qty: 1, price: deposit }],
+        total: deposit,
+        status: 'entregado',
+        paid: true,
+        paymentMethod: method,
+        location: getActiveLocation(),
+        createdAt: Date.now(),
+        createdBy: state.profile.alias,
+        byUsername: state.profile.username || ''
+      });
+      await logAudit('Bar / POS', `Abrió cuenta prepago de ${clientName} por $${fmtMoney(deposit)} (${method})`);
+      document.getElementById('prepaid-client-name').value = '';
+      document.getElementById('prepaid-client-phone').value = '';
+      document.getElementById('prepaid-deposit').value = '';
+      showToast('Cuenta prepago creada');
+    };
+
+    window.topUpPrepaidTab = async (tabId) => {
+      const amt = Number(prompt('Monto adicional a sumar al saldo del cliente ($):'));
+      if (!amt || amt <= 0) return;
+      const tab = state.prepaidTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      const newDeposit = Number(tab.deposit || 0) + amt;
+      const newBalance = newDeposit - Number(tab.spent || 0);
+      await updateDoc(doc(db, 'prepaidTabs', tabId), { deposit: newDeposit, balance: newBalance });
+      await addDoc(collection(db, 'orders'), {
+        dateStr: todayStr(),
+        timeStr: nowTimeStr(),
+        targetType: 'prepago_abono',
+        targetLabel: `Recarga Prepago: ${tab.clientName}`,
+        items: [{ name: 'Recarga saldo a favor', qty: 1, price: amt }],
+        total: amt,
+        status: 'entregado',
+        paid: true,
+        paymentMethod: 'Efectivo',
+        location: getActiveLocation(),
+        createdAt: Date.now(),
+        createdBy: state.profile.alias,
+        byUsername: state.profile.username || ''
+      });
+      await logAudit('Bar / POS', `Recargó $${fmtMoney(amt)} a cuenta prepago de ${tab.clientName}`);
+      showToast('Saldo recargado');
+    };
+
+    window.closePrepaidTab = async (tabId) => {
+      const tab = state.prepaidTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      if (!confirm(`¿Cerrar la cuenta prepago de ${tab.clientName}? Saldo actual: $${fmtMoney(tab.balance)}`)) return;
+      await updateDoc(doc(db, 'prepaidTabs', tabId), { status: 'cerrada', closedAt: Date.now() });
+      await logAudit('Bar / POS', `Cerró cuenta prepago de ${tab.clientName} (saldo $${fmtMoney(tab.balance)})`);
+      showToast('Cuenta prepago cerrada');
+    };
+
+    window.printPrepaidTabTicket = (tabId) => {
+      const tab = state.prepaidTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      const lines = [
+        `ESTADO CUENTA PREPAGO`,
+        `Cliente: ${tab.clientName}`,
+        `Tel: ${tab.clientPhone || 'N/A'}`,
+        `Saldo Dejado: $${fmtMoney(tab.deposit)}`,
+        `--------------------------------`,
+        ...(tab.items || []).map(i => `${i.qty}x ${i.name} - $${fmtMoney(i.total)}`),
+        `--------------------------------`,
+        `CONSUMIDO: $${fmtMoney(tab.spent)}`,
+        `SALDO RESTANTE: $${fmtMoney(tab.balance)}`
+      ];
+      openTicketModal(lines, tab.clientPhone || '');
+    };
+
+    function renderPrepaidTabsUI() {
+      const openTabs = state.prepaidTabs.filter(t => t.status === 'abierta');
+      const cntEl = document.getElementById('pos-prepaid-count');
+      if (cntEl) cntEl.textContent = openTabs.length;
+
+      const listEl = document.getElementById('prepaid-tabs-list');
+      if (!listEl) return;
+
+      listEl.innerHTML = openTabs.length ? openTabs.map(t => {
+        const bal = Number(t.balance || 0);
+        const balColor = bal < 0 ? 'text-rose-700' : (bal < 5 ? 'text-amber-700' : 'text-emerald-700');
+        const itemsHtml = (t.items || []).length
+          ? `<div class="bg-sand-50 rounded-xl p-2.5 space-y-1 border border-sand-200">${t.items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name} <span class="text-[10px] text-slate-400">${i.time || ''}</span></span><strong>$${fmtMoney(i.total)}</strong></div>`).join('')}</div>`
+          : `<p class="text-[11px] text-slate-400 italic">Aún no ha realizado consumos.</p>`;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">👤 ${t.clientName} <span class="text-xs font-normal text-slate-500">${t.clientPhone || ''}</span></h4>
+                <p class="text-[11px] text-slate-500">Dejó: <strong>$${fmtMoney(t.deposit)}</strong> | Consumido: <strong>$${fmtMoney(t.spent)}</strong></p>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] uppercase text-slate-400 block">${bal < 0 ? 'Pendiente por cobrar' : 'Saldo disponible'}</span>
+                <strong class="text-base font-extrabold ${balColor}">$${fmtMoney(Math.abs(bal))}</strong>
+              </div>
+            </div>
+            ${itemsHtml}
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="topUpPrepaidTab('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold">+ Recargar Saldo</button>
+              <button onclick="printPrepaidTabTicket('${t.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white font-bold">Ticket / WhatsApp</button>
+              <button onclick="closePrepaidTab('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Cerrar Cuenta</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-center text-slate-400 py-6">No hay cuentas prepago abiertas.</p>`;
+    }
 
     function renderLiveOrders() {
       const grid = document.getElementById('live-orders-grid');
@@ -3966,15 +4525,34 @@ void loop() {
       ]);
     };
 
+    function renderPosClientSelect() {
+      const sel = document.getElementById('pos-client-select');
+      if (!sel) return;
+      const prev = sel.value;
+      const opts = [`<option value="">Consumidor final / Sin asignar</option>`].concat(
+        state.clients.map(c => {
+          const key = c.docId || c.id || '';
+          const plateTxt = c.plate ? ` · ${c.plate}` : '';
+          return `<option value="${key}">${c.name || key} (${key}${plateTxt})</option>`;
+        })
+      );
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
     function showOrderTicket(order) {
-      openTicketModal([
+      const lines = [
         `COMPROBANTE BAR / RESTAURANTE`,
         `Fecha: ${order.dateStr} ${order.timeStr}`,
-        `Destino: ${order.targetLabel}`,
+        `Destino: ${order.targetLabel}`
+      ];
+      if (order.clientName) lines.push(`Cliente: ${order.clientName} (${order.clientDoc || ''})`);
+      lines.push(
         ...order.items.map(i => `${i.qty}x ${i.name} - $${fmtMoney(i.price * i.qty)}`),
         `Pago: ${order.paymentMethod}`,
         `TOTAL: $${fmtMoney(order.total)}`
-      ]);
+      );
+      openTicketModal(lines, order.clientPhone || '');
     }
 
     
